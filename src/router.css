@@ -57,6 +57,16 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #235fb8; outline-off
 }
 .masthead button:last-child:is(:hover,[aria-current]) { background: var(--blue-tint); }
 .masthead button:last-child::after { display: none; }
+.backToLesson {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--brand-strong);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
 .workspace { outline: none; min-height: calc(100vh - 174px); }
 .footerNav { border-top: 1px solid var(--line); padding: 28px 0; gap: 25px; color: var(--muted-ink); font-size: .9rem; }
 .footerNav nav { gap: 12px 24px; flex-wrap: wrap; }

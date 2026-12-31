@@ -114,7 +114,7 @@ For the website use `node scripts/website-release.mjs candidate` for local revie
 
 ### OldSkoolAI release and Your AI Guide
 
-Use the [single-source build and revision check](docs/deployment-guide.md) and [initial rescue inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md). The [Guide contract](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) describes an isolated, mock-tested component and pure decision module. See the [cost model and limitations](docs/2026-12-30%20-%20Guide%20Evaluation.md). The older Jev demo below is separate and does not enforce course eligibility.
+Use the [single-source build and revision check](docs/deployment-guide.md) and [initial rescue inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md). The [Guide contract](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) describes the separate learner component, four decision types, website-only progression and return links. See the [cost model and limitations](docs/2026-12-30%20-%20Guide%20Evaluation.md). The older Jev demo below is separate and does not enforce course eligibility.
 
 ### Historical Pages demo and optional local Jev checks
 

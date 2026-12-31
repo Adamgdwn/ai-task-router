@@ -4,7 +4,7 @@ import type { GuideDecision, GuideKind, GuideLabel } from "./contract";
 
 export const names: Record<GuideKind, string> = {
   choose: "Help me choose", prompt: "Check my prompt", safety: "Am I doing this safely?",
-  stuck: "I’m stuck", next: "What should I do next?",
+  stuck: "I’m stuck",
 };
 
 export const localHints: Record<GuideKind, string> = {
@@ -12,7 +12,6 @@ export const localHints: Record<GuideKind, string> = {
   prompt: "Name the result, the reader and one limit. How will you check that the result is useful?",
   safety: "Remove identifying details. Check permission to share and ask a qualified person to review decisions that affect others.",
   stuck: "Find the first instruction you can explain in your own words. What is unclear about the next one?",
-  next: "Try the last skill on a made-up example. What would you check before using it at work?",
 };
 
 const hints: { [K in GuideKind]: Record<GuideLabel<K>, string> } = {
@@ -47,12 +46,6 @@ const hints: { [K in GuideKind]: Record<GuideLabel<K>, string> } = {
     example: "Find the worked example. Change one fictional detail and predict what changes before checking.",
     first_step: "Write the first action as a verb and a noun. Try just that step on a practice example.",
     verification: "Find a fact you already know. Does the result agree? Trace any mismatch back to the source.",
-  },
-  next: {
-    practise: "Try the skill on a fresh fictional task before opening the example solution.",
-    compare: "Try two prompts that differ by one instruction. Compare the results using the same criterion.",
-    verify: "Check one claim against its source. Mark what is supported, uncertain or missing.",
-    reflect: "Explain one choice you made. What evidence would make you change your mind?",
   },
 };
 

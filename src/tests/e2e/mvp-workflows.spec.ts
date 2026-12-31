@@ -653,3 +653,20 @@ test("a single search assistant can help with a simple public rewrite", async ({
   await expect(page.locator(".firstStep h3")).toHaveText("Start with Perplexity");
   await expect(page.locator(".starterPrompt")).toContainText("Do not search the web");
 });
+
+test("the free Router only links back to a known lesson and keeps it across screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const path = "/learn/work/marketing/first-prompts";
+  await openApp(page);
+  const entry = page.url().split("#")[0];
+  await page.goto(entry + "#returnTo=" + path);
+  const back = page.getByRole("link", { name: "Back to your lesson" });
+  await expect(back).toHaveAttribute("href", path);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "My AI Tools" }).click();
+  await expect(back).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto(entry + "#returnTo=//example.invalid");
+  await expect(back).toHaveCount(0);
+  await page.goto(entry);
+  await expect(back).toHaveCount(0);
+});

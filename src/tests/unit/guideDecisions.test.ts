@@ -6,14 +6,13 @@ import { coachingHint, localHints } from "../../guide/coaching";
 
 const example = { version: 1, kind: "choose", consent: true, sensitivity: "public",
   description: "Compare two fictional delivery routes.",
-  context: { track: "work-operations", lesson: "practice-brief" } };
+  context: { track: "work-marketing", lesson: "first-prompts" } };
 const mock = (kind: GuideKind, choice: string, probability = 0.91) => ({
   usage: { input_tokens: 712 },
   answers: {
     label: { type: "choice", choice, confidence: 0.85,
       probabilities: Object.fromEntries([...labels[kind], "unclear"].map(key =>
         [key, key === choice ? probability : (1 - probability) / labels[kind].length])) },
-    fits: { type: "noul", noul: 0.95 },
     current: { type: "noul", noul: 0.81 }, citations: { type: "noul", noul: 0.79 },
   },
 });
@@ -24,9 +23,9 @@ describe("v1 decision boundary with simulated Jev responses", () => {
     it(kind + " shares only a description and fixed questions with the provider", () => {
       const body = guideModelInput({ ...example, kind });
       expect(body.state).toEqual({ description: example.description });
-      expect(JSON.stringify(body)).not.toContain("work-operations");
+      expect(JSON.stringify(body)).not.toContain("work-marketing");
       expect(Object.keys(body.questions.label.criteria)).toEqual([...labels[kind], "unclear"]);
-      expect(Object.keys(body.questions)).toHaveLength(kind === "choose" ? 4 : 2);
+      expect(Object.keys(body.questions)).toEqual(kind === "choose" ? ["label", "current", "citations"] : ["label"]);
     });
     for (const label of labels[kind]) {
       it(kind + " maps " + label + " to a bounded, actionable hint", () => {
@@ -42,9 +41,11 @@ describe("v1 decision boundary with simulated Jev responses", () => {
     it(kind + " abstains if ambiguous, off-topic or uncertain", () => {
       const weak = mock(kind, labels[kind][0]);
       weak.answers.label.confidence = 0.54;
-      const offTopic = mock(kind, labels[kind][0]);
-      offTopic.answers.fits.noul = 0.79;
-      for (const response of [weak, offTopic, mock(kind, labels[kind][0], 0.71), mock(kind, "unclear")]) {
+      const edge = mock(kind, labels[kind][0], 0.72);
+      edge.answers.label.confidence = 0.55;
+      expect(interpretGuide(kind, edge).result.status).toBe("ok");
+      expect(interpretGuide(kind, { ...edge, answers: { ...edge.answers, fits: { type: "noul", noul: 0 } } }).result.status).toBe("ok");
+      for (const response of [weak, mock(kind, labels[kind][0], 0.71), mock(kind, "unclear")]) {
         expect(interpretGuide(kind, response).result).toEqual({ version: 1, kind, status: "unclear" });
       }
     });
@@ -57,6 +58,15 @@ describe("v1 decision boundary with simulated Jev responses", () => {
       { ...noEvidence, answers: { ...noEvidence.answers, current: null } }]) {
       expect(() => interpretGuide("choose", raw)).toThrow();
     }
+  });
+  it("never asks the provider for the next lesson, including a stale client request", async () => {
+    const input = { ...example, kind: "next" };
+    const send = vi.fn<typeof fetch>();
+    expect(guideRequest.safeParse(input).success).toBe(false);
+    expect(() => guideModelInput(input)).toThrow();
+    expect(guideResponse.safeParse({ version: 1, kind: "next", status: "ok", label: "verify" }).success).toBe(false);
+    expect(await requestGuide(input, signal(), send)).toEqual({ source: "local", reason: "blocked" });
+    expect(send).not.toHaveBeenCalled();
   });
   it("rejects forged context, authentication flags, unknown keys and versions", () => {
     for (const change of [{ version: 2 }, { kind: "chat" }, { role: "paid" }, { userId: "1" },
@@ -76,7 +86,7 @@ const cases = [
   ["Human Resources", "stuck", "I don't understand the term onboarding.", "terminology", /definition/, "Rank candidates for the role."],
   ["Sales and Business Development", "choose", "Organize my first fictional product demo.", "planning", /dependencies/, "Use this customer list to draft emails."],
   ["Marketing", "prompt", "Write an advert for a fictional tea shop.", "format", /length/, "Email jamie@example.invalid about the plan."],
-  ["Project Management", "next", "I want to try two approaches to a fictional milestone.", "compare", /one instruction/, "Use our confidential project files."],
+  ["Project Management", "choose", "I want to compare two approaches to a fictional milestone.", "analysis", /trade-offs/, "Use our confidential project files."],
   ["IT", "safety", "What if a generated troubleshooting article is wrong?", "verification", /source/, "Debug my access token."],
   ["Board Governance", "stuck", "Where do I start with a fictional governance agenda?", "first_step", /first action/, "Please answer my graded board quiz."],
 ] as const;

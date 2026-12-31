@@ -44,5 +44,10 @@ export function localClassification(description: string): Classification {
 // The only field eligible for the opt-in check is the short, shareable description.
 export function canClassify(text: string, sensitivity: string, sources: readonly string[]) {
   return sensitivity === "public" && sources.length === 0 && text.trim().length > 0 && text.length <= 600 &&
-    !/(?:@|\b(?:private|internal|confidential|regulated|password|secret|api[ _-]?key|access token|ssn|patient|payroll)\b|\d[\d ()-]{8,}\d)/i.test(text);
+    !hasPrivateMarkers(text);
+}
+
+// Shared by both checks. Keep the legacy demo's separate 600-character cap.
+export function hasPrivateMarkers(text: string) {
+  return /(?:@|\b(?:private|internal|confidential|regulated|password|secret|api[ _-]?key|access token|ssn|patient|payroll)\b|\d[\d ()-]{8,}\d)/i.test(text);
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { returnLesson } from "./guide/lessonPath";
 import { createLocalStore, type LocalStore } from "./storage/localStore";
 import { SavedPromptPackageScreen, SavedRouteCardScreen } from "./ui/screens/RouteArtifactScreens";
 import { RouteLogScreen } from "./ui/screens/RouteLogScreen";
@@ -23,6 +24,12 @@ type AppProps = {
 
 export function App({ store = browserLocalStore }: AppProps) {
   const [activeScreenId, setActiveScreenId] = useState(screenDefinitions[0].id);
+  const [lesson, setLesson] = useState(() => returnLesson(window.location.hash));
+  useEffect(() => {
+    const refresh = () => setLesson(returnLesson(window.location.hash));
+    window.addEventListener("hashchange", refresh);
+    return () => window.removeEventListener("hashchange", refresh);
+  }, []);
   const setup = useSetupConfiguration(store);
   const taskRouting = useTaskRouting({ setup, store });
   const routeArtifacts = useRouteArtifacts({ store });
@@ -66,6 +73,9 @@ export function App({ store = browserLocalStore }: AppProps) {
         </div>
       </header>
       <main id="workspace" className="workspace" tabIndex={-1} aria-labelledby="screen-title">
+        {lesson && <a className="backToLesson" href={lesson} referrerPolicy="no-referrer">
+          <span aria-hidden="true">←</span> Back to your lesson
+        </a>}
         {activeScreen.id === "welcome" ? (
           <StartHereScreen definition={activeScreen} onNavigate={navigate} setup={setup} routing={taskRouting} />
         ) : null}

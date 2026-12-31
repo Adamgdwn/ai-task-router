@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { guideKinds, localOnlyReason, type GuideDecision, type GuideKind, type LessonReference } from "./contract";
+import { lessonPath } from "./lessonPath";
+import { descriptionLimit, guideKinds, localOnlyReason, type GuideDecision, type GuideKind, type LessonReference } from "./contract";
 import { requestGuide, type GuideOutcome } from "./client";
 import { coachingHint, localHints, names } from "./coaching";
 import "./guide.css";
@@ -9,14 +10,12 @@ export type GuideProps = {
   access: "standard" | "available" | "assessment";
   context?: LessonReference;
   returnPath?: string;
+  // The website supplies the next permitted unfinished lesson from its own progress data.
+  nextLesson?: { path: string; title: string };
   localOnly?: boolean;
   onChoose?: (text: string, result?: Extract<GuideDecision, { kind: "choose" }>) => void;
-  resourceFor?: (decision: Extract<GuideDecision, { kind: "stuck" | "next" }>) => { title: string; path: string } | undefined;
+  resourceFor?: (decision: Extract<GuideDecision, { kind: "stuck" }>) => { title: string; path: string } | undefined;
 };
-
-function coursePath(path?: string) {
-  return path && /^\/(?:learn\/work|courses|account)(?:\/[a-z0-9-]+)*\/?$/.test(path) ? path : undefined;
-}
 
 const fallback = {
   blocked: "This check stays on your device.",
@@ -28,13 +27,15 @@ const fallback = {
 };
 
 export function YourAiGuide(props: GuideProps) {
-  const back = coursePath(props.returnPath);
+  const back = lessonPath(props.returnPath);
+  const next = props.access !== "assessment" && lessonPath(props.nextLesson?.path);
   return <section className="aiGuide" aria-label="Your AI Guide">
     <h2>Your AI Guide</h2>
     {props.access === "assessment"
       ? <p>Use your own judgement for this activity. Return to the lesson to review the skill.</p>
       : <GuideForm {...props} key={JSON.stringify([props.access, props.context, props.localOnly, props.returnPath])} />}
-    {back && <a href={back}>Return to your course</a>}
+    {next && props.nextLesson?.title && <p><a href={next}>What should I do next? {props.nextLesson.title}</a></p>}
+    {back && <a href={back}>Back to your lesson</a>}
   </section>;
 }
 
@@ -46,12 +47,12 @@ function GuideForm({ access, context, onChoose, resourceFor, localOnly }: GuideP
   const [outcome, setOutcome] = useState<GuideOutcome>();
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
-  const block = localOnlyReason(text);
+  const limit = descriptionLimit(kind);
+  const block = localOnlyReason(text, kind);
   const canSend = access === "available" && !localOnly && !block;
   const decision = outcome?.source === "guide" ? outcome.decision : undefined;
-  const resource = decision && (decision.kind === "stuck" || decision.kind === "next") ? resourceFor?.(decision) : undefined;
-  const resourcePath = coursePath(resource?.path);
-  const isPractice = block !== "assessment" && block !== "sensitive" && block !== "limited";
+  const resource = decision?.kind === "stuck" ? resourceFor?.(decision) : undefined;
+  const resourcePath = lessonPath(resource?.path);
 
   function clear() {
     active.current?.abort();
@@ -89,14 +90,17 @@ function GuideForm({ access, context, onChoose, resourceFor, localOnly }: GuideP
       </select>
     </label>
     <label>{kind === "prompt" ? "Your fictional practice prompt" : "Describe a public practice task"}
-      <textarea rows={3} autoComplete="off" maxLength={600} value={text}
+      <textarea rows={3} autoComplete="off" maxLength={limit} spellCheck={false} value={text}
         onChange={event => { clear(); setText(event.target.value); }} />
+      <small>{text.length} / {limit} characters</small>
     </label>
-    <p>Use invented details. Leave out names, private information, documents and course answers.</p>
+    <p>Use a public or invented example. Leave out names, contact details, private work and course answers. The privacy check can miss things.</p>
     {text.trim() && block && <p role="status">{block === "assessment"
       ? "Do assessed work yourself. Review the lesson before trying again."
+      : text.trim().length > limit ? "Shorten this example to " + limit + " characters for this check."
       : block === "unclear" ? "Describe one concrete result you want."
       : "This may be sensitive or outside the guide’s scope. Keep it local and check with an authorized person."}</p>}
+    {canSend && <p>OldSkoolAI records who checked, when, the type and cost for 40 days. It does not save your text or the answer. TypeSafe may process your text outside Canada and may retain it.</p>}
     {canSend && <label className="guideConsent"><input type="checkbox" checked={consent} disabled={busy}
       onChange={event => { setOutcome(undefined); setConsent(event.target.checked); }} />
       I confirm this example is public. Send only the text above to TypeSafe Jev through OldSkoolAI for this one check.
@@ -110,7 +114,7 @@ function GuideForm({ access, context, onChoose, resourceFor, localOnly }: GuideP
           {outcome.retrySeconds && " Try again in about " + Math.ceil(outcome.retrySeconds / 60) + " min."}</p>}
         <p>{decision ? coachingHint(decision) : localHints[kind]}</p>
         {resource && resourcePath && <a href={resourcePath}>{resource.title}</a>}
-        {kind === "choose" && onChoose && isPractice && !block && !localOnly &&
+        {kind === "choose" && onChoose && !block && !localOnly &&
           <button type="button" onClick={() => onChoose(text.trim(), decision?.kind === "choose" ? decision : undefined)}>
             Match my tools locally</button>}
       </div>}

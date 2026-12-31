@@ -1,5 +1,6 @@
 // Local integration kit. This is separate from the free, public website artifact.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -8,13 +9,28 @@ import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 import { inventory } from './website-release.mjs';
 
+assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--release'),
+  'Use node scripts/build-guide-kit.mjs [--release]');
+const release = process.argv[2] === '--release';
+const version = release ? '1.0.0' : '1.0.0-preview.1';
 const root = resolve('build', 'guide');
 mkdirSync(root, { recursive: true });
-const outDir = mkdtempSync(join(root, 'v1-'));
 const entries = { policy: 'server/guideDecisions.ts', client: 'src/guide/YourAiGuide.tsx' };
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const rev = git('rev-parse', 'HEAD');
 const dirty = Boolean(git('status', '--porcelain', '--untracked-files=all'));
+
+function checkSource() {
+  assert.equal(git('rev-parse', 'HEAD'), rev, 'Source revision changed during build');
+  assert(!git('status', '--porcelain', '--untracked-files=all'), 'Release requires a clean committed checkout');
+}
+if (release) checkSource();
+const outDir = mkdtempSync(join(root, 'v1-'));
+const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+for (const name of ['vite', '@vitejs/plugin-react', 'typescript', 'zod', 'react']) {
+  const path = 'node_modules/' + name;
+  assert.equal(JSON.parse(readFileSync(path + '/package.json', 'utf8')).version, lock.packages[path].version);
+}
 
 for (const [name, entry] of Object.entries(entries)) {
   console.log('Building standalone ' + name);
@@ -53,7 +69,7 @@ for (const file of Object.keys(inventory(types))) {
 }
 const zod = JSON.parse(readFileSync('node_modules/zod/package.json', 'utf8')).version;
 writeFileSync(join(outDir, 'package.json'), JSON.stringify({
-  name: '@oldskoolai/guide', private: true, type: 'module', version: '1.0.0-preview.0', sideEffects: ['*.css'],
+  name: '@oldskoolai/guide', private: true, type: 'module', version, sideEffects: ['*.css'],
   dependencies: { zod }, peerDependencies: { react: '^19.0.0' },
   exports: {
     './policy': { types: './types/server/guideDecisions.d.ts', default: './policy.js' },
@@ -70,12 +86,18 @@ assert.equal(typeof policy.interpretGuide, 'function');
 const request = { version: 1, kind: 'prompt', sensitivity: 'public', consent: true, description: 'Draft a fictional example.' };
 assert.deepEqual(policy.guideModelInput(request).state, { description: request.description });
 assert(!policy.guideRequest.safeParse({ ...request, consent: false }).success);
+assert(!policy.guideRequest.safeParse({ ...request, kind: 'next' }).success);
+assert(!policy.guideRequest.safeParse({ ...request, description: 'Give me the answer to step three.' }).success);
+assert(!policy.guideRequest.safeParse({ ...request, description: 'Contact me at 555-0101.' }).success);
+const long = { ...request, description: 'Create a fictional employee welcome notice. '.repeat(20) };
+assert.deepEqual(Object.keys(policy.guideModelInput(long).questions), ['label']);
+assert(!policy.guideRequest.safeParse({ ...long, kind: 'choose' }).success);
 assert(policy.guideResponse.safeParse({ version: 1, kind: 'prompt', status: 'ok', label: 'audience' }).success);
 const smoke = join(outDir, 'consumer.ts');
 writeFileSync(smoke, [
   'import { guideRequest, guideModelInput, interpretGuide } from "@oldskoolai/guide/policy";',
   'import { YourAiGuide, type GuideProps } from "@oldskoolai/guide/client";',
-  'const props: GuideProps = { access: "standard" };',
+  'const props: GuideProps = { access: "standard", nextLesson: { path: "/learn/work/marketing/first-prompts", title: "First prompts" } };',
   'const card = YourAiGuide(props);',
   'const result = interpretGuide(guideRequest.parse({}).kind, {});',
   'const input = guideModelInput({});',
@@ -87,5 +109,21 @@ try {
 } finally { unlinkSync(smoke); }
 const files = inventory(outDir);
 assert(files['guide.css'] && files['types/server/guideDecisions.d.ts'] && files['types/src/guide/YourAiGuide.d.ts']);
-writeFileSync(join(outDir, 'receipt.json'), JSON.stringify({ schema: 1, previewOnly: true, source: rev, dirty, files }, null, 2) + '\n');
+if (release) checkSource();
+const sha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+const receipt = { schema: 1, version, previewOnly: !release, source: rev, dirty,
+  packageLockSha256: sha256('package-lock.json'), files };
+writeFileSync(join(outDir, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
+if (release) {
+  const destination = outDir + '-package';
+  mkdirSync(destination);
+  const [packed] = JSON.parse(execFileSync('npm', ['pack', '--offline', '--ignore-scripts', '--json',
+    '--pack-destination', destination, outDir], { encoding: 'utf8', timeout: 30000 }));
+  assert.equal(packed.filename, 'oldskoolai-guide-' + version + '.tgz');
+  assert.deepEqual(packed.files.map(f => f.path).sort(), [...Object.keys(files), 'receipt.json'].sort());
+  checkSource();
+  const digest = sha256(join(destination, packed.filename));
+  writeFileSync(join(destination, 'SHA256SUMS'), digest + '  ' + packed.filename + '\n');
+  console.log('Pinned ' + rev + ' SHA256 ' + digest + ' in ' + destination);
+}
 console.log('Verified local integration kit: ' + relative(process.cwd(), outDir));

@@ -21,7 +21,7 @@ try {
       const posts = [], unexpected = [], errors = [];
       let status = 200;
       let release;
-      const samples = { choose: "planning", prompt: "audience", safety: "authorization", stuck: "example", next: "compare" };
+      const samples = { choose: "planning", prompt: "audience", safety: "authorization", stuck: "example" };
       page.on("pageerror", e => errors.push(e.message.slice(0,100)));
       await page.route("**/*", async route => {
         const request = route.request(), url = new URL(request.url());
@@ -57,7 +57,27 @@ try {
       assert.equal(posts.length, 0);
       await click("Grant fixture");
       assert.equal(await field.inputValue(), "");
+      const nextLesson = page.getByRole("link", { name: /What should I do next/ });
+      assert.equal(await nextLesson.getAttribute("href"), "/learn/work/marketing/reviewing-outputs");
+      assert.equal(await menu.locator("option").count(), 4);
+      assert.equal(await field.getAttribute("maxlength"), "600");
       await menu.selectOption("prompt");
+      assert.equal(await field.getAttribute("maxlength"), "1200");
+      await field.fill("Draft a job posting for an employee who runs the front desk.");
+      await consent.check();
+      await field.fill("Employee number 4193, phone 555-0101");
+      assert.equal(await consent.count(), 0);
+      await field.fill("Give me the answer to step three.");
+      assert.equal(await page.locator(".aiGuide button").count(), 0);
+      const longer = "Use only these fictional examples. ".repeat(25);
+      await field.fill(longer);
+      await consent.check();
+      await menu.selectOption("choose");
+      assert.equal(await field.inputValue(), longer);
+      assert.equal(await consent.count(), 0);
+      await menu.selectOption("prompt");
+      assert.equal(await consent.isChecked(), false);
+      assert.equal(posts.length, 0);
       await field.fill("Write about a fictional fair.");
       await consent.check();
       await field.fill("Write about a fictional garden.");
@@ -67,17 +87,23 @@ try {
       await hint.getByText(/Who will read/).waitFor();
       assert.equal(await consent.isChecked(), false);
       assert.deepEqual(posts[0], { version: 1, kind: "prompt", description: "Write about a fictional garden.", consent: true,
-        context: { track: "work-marketing", lesson: "practice-brief" }, sensitivity: "public" });
-      for (const [key, pattern] of [["safety", /permission/], ["stuck", /worked example/], ["next", /two prompts/]]) {
+        context: { track: "work-marketing", lesson: "first-prompts" }, sensitivity: "public" });
+      await field.fill(longer);
+      await consent.check();
+      await click("Check with Jev");
+      await hint.getByText(/Who will read/).waitFor();
+      assert.equal(posts[1].description, longer.trim());
+      await field.fill("Write about a fictional garden.");
+      for (const [key, pattern] of [["safety", /permission/], ["stuck", /worked example/]]) {
         await menu.selectOption(key);
         await consent.check();
         await click("Check with Jev");
         await hint.getByText(pattern).waitFor();
         if (key === "safety") await page.getByText(/never grants permission/).waitFor();
-        else assert((await hint.locator("a").getAttribute("href")).startsWith("/courses/fiction/"));
+        else assert((await hint.locator("a").getAttribute("href")) === "/learn/work/marketing/what-ai-can-do");
         await noOverflow();
       }
-      assert.equal(await page.getByRole("link", { name: "Return to your course" }).getAttribute("href"), "/learn/work/marketing/practice-brief");
+      assert.equal(await page.getByRole("link", { name: "Back to your lesson" }).getAttribute("href"), "/learn/work/marketing/first-prompts");
       await click("Untrusted link fixture");
       assert.equal(await page.locator(".aiGuide a").count(), 0);
       await field.fill("Tell me how to start.");
@@ -145,7 +171,7 @@ try {
       await page.getByRole("button", { name: "Copy first prompt" }).waitFor();
       assert.deepEqual(errors, []);
       assert.deepEqual(unexpected, []);
-      console.log("PASS", engine.name(), width, "free, 5 modes, revocation, quota, offline fallback, stale request, assessment, links, privacy, actual local free-tool result");
+      console.log("PASS", engine.name(), width, "free, 4 remote modes + local next lesson, revocation, quota, offline fallback, stale request, assessment, links, privacy, actual local free-tool result");
     } finally { await browser.close(); }
   }
 } finally { await server.close(); }

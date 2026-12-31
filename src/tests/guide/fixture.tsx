@@ -34,9 +34,10 @@ function GuideFixture() {
     <button onClick={() => setUnsafe(!unsafe)}>Untrusted link fixture</button>
     {returned && result ?
       <FirstStep result={result} option={result.selectedRoute} routing={routing} setup={setup} edit={() => setReturned(false)} /> :
-      <RouterGuide access={access} routing={routing} context={{ track: "work-marketing", lesson: "practice-brief" }}
-        onResults={() => setReturned(true)} returnPath={unsafe ? "//external.invalid" : "/learn/work/marketing/practice-brief"}
-        resourceFor={({ label }) => ({ title: "Practice example", path: unsafe ? "/account/../other" : "/courses/fiction/" + label.replace("_", "-") })} />}
+      <RouterGuide access={access} routing={routing} context={{ track: "work-marketing", lesson: "first-prompts" }}
+        onResults={() => setReturned(true)} returnPath={unsafe ? "//external.invalid" : "/learn/work/marketing/first-prompts"}
+        nextLesson={{ title: "Reviewing outputs", path: unsafe ? "//external.invalid" : "/learn/work/marketing/reviewing-outputs" }}
+        resourceFor={() => ({ title: "Practice example", path: unsafe ? "/account/../other" : "/learn/work/marketing/what-ai-can-do" })} />}
   </>;
 }
 createRoot(document.getElementById("root")!).render(<GuideFixture />);
