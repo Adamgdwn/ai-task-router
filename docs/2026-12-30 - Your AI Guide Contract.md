@@ -1,12 +1,12 @@
 # Your AI Guide integration contract
 
-Last Updated: 2026-12-31T13:29:22-06:00
+Last Updated: 2026-12-31T13:33:54-06:00
 Status: active
 Owner: Router maintainer and OldSkoolAI website maintainer
 
 ## Scope and ownership
 
-Package 1.1.0 keeps the version 1 endpoint, request fields, labels and response schema. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the two release windows. Keep the public static Router independent and available offline.
+Package 1.1.1 keeps the version 1 endpoint, request fields, labels and response schema. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the two release windows. Keep the public static Router independent and available offline.
 
 The old optional demo in `src/ui/state/quickRoute.ts` uses `credentials: "omit"` and `/api/classify`. Its optional Pages function enforces a different quota and has no course check. Do not mount that function on OldSkoolAI or enable either legacy flag. The website receives a reviewed version of the pure question and parser code, not a second endpoint. Use the separate v1 client for the authenticated experience.
 
@@ -35,6 +35,8 @@ The host can pass `hintFor` in the client wrapper. It receives only a validated 
 ```
 
 Keep the six machine labels. Learners see Job or Why for `goal`, Reader for `audience`, Role, Background or Facts for `context`, Shape for `format` and Limits for `constraints`. The `verification` label points to a separate check after the answer. A label suggests one area to consider. It cannot diagnose which of several parts is missing.
+
+From 1.1.1, every prompt tip also offers an optional eight-part self-check. It works after a local tip, an uncertain answer or a provider suggestion. Opening it and returning to the draft cost nothing and send nothing. A request blocked as assessed work receives neither the checklist nor a hint. This fallback does not change the classifier. Review the [Marketing trial](2026-12-31%20-%20Router%20Research%20and%20Validation.md) before considering activation.
 
 ### Lesson navigation
 

@@ -1,9 +1,9 @@
 # How the Router can help someone make a better choice
 
-Last Updated: 2026-12-31T13:29:54-06:00
+Last Updated: 2026-12-31T13:33:54-06:00
 Status: reviewed
 Owner: Router maintainer
-Scope: Design evidence and tests for Guide 1.1.0 and the companion free Router
+Scope: Design evidence and tests for Guide 1.1.1 and the companion free Router
 
 ## Decision
 
@@ -36,6 +36,22 @@ From the Router root on Node 24 run `node scripts/check-guide-cases.mjs "<websit
 These are development examples. The rules were refined after reading misses. The comparison measures task category only. It cannot establish accuracy on new tasks, answer quality, subscription fit or learner improvement. Remaining misses concern an implied move plan and a request to find holes in a plan. Keep long-tail ambiguity in the next independent evaluation.
 
 The free tool now gets all five clear Marketing choices on this set. The website’s requirement for Jev to beat the free choice cannot be met on those five, even with a perfect tie. Keep the original threshold and report that limit. Use a larger independent set with indirect requests to decide whether model selection adds enough value. Prioritize prompt practice and course hints in the pilot.
+
+## Paid Marketing trial on December 31
+
+Adam approved 26 fictional checks with a US$0.01 ceiling. The expected labels were committed at `3ce4b7f` before calling Jev. The 1.1.0 package from that revision was tested directly, without the website, learner accounts or course material. One serial pass, no retries. The [published price](https://docs.typesafe.ai/models) was US$0.021 per million input tokens until midnight UTC, then US$0.042. Output is free. The batch used 12,606 input tokens, an estimated US$0.000265 at the December price or US$0.000529 at the standard rate. No billing statement was inspected. Median round trip was 69 ms and the slowest took 398 ms.
+
+| Kind | Correct among answers | Answered among clear | Correctly abstained on unclear |
+|---|---:|---:|---:|
+| Choose | 5/5 | 5/5 | 1/1 |
+| Prompt | 3/4 | 4/6 | 1/1 |
+| Safety | 5/5 | 5/5 | 1/1 |
+| Stuck | 6/6 | 6/6 | 1/1 |
+| All | 19/20 | 20/22 | 4/4 |
+
+The held criteria apply separately per kind. Prompt accuracy was 75%, below 90%. Case 7 returned context where Reader was expected. Cases 8 and 11 abstained on clear Job and Limits examples. Leave those labels and test expectations unchanged. Coverage exceeded 60% and abstention exceeded 75% for every kind, with just one intentionally unclear case per kind. Choice tied the free Router, missing the separate requirement to beat it. These small samples do not establish learning gains.
+
+Keep paid Marketing assistance off pending an independent evaluation and review of both missed criteria. The 1.1.1 UI adds the full local checklist when any suggestion falls short. That change makes recovery possible without another call. It cannot improve provider accuracy. No second trial was run.
 
 ## Pilot design for the website team
 

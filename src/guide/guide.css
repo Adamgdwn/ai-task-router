@@ -37,3 +37,8 @@
 .aiGuide .guideHint p { color: #0f1720; }
 .aiGuide a { display: inline-block; margin-top: .65rem; color: #075f78; text-decoration: underline; }
 .aiGuide .guideEdit { background: white; color: #075f78; }
+.aiGuide .guidePractice { display: grid; gap: .5rem; }
+.aiGuide summary { color: #075f78; cursor: pointer; font-weight: 650; padding: .65rem 0; }
+.aiGuide dl { display: grid; gap: .6rem; margin: .8rem 0; }
+.aiGuide dt { font-weight: 650; }
+.aiGuide dd { margin: 0; }

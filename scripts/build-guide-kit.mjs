@@ -12,7 +12,7 @@ import { inventory } from './website-release.mjs';
 assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--release'),
   'Use node scripts/build-guide-kit.mjs [--release]');
 const release = process.argv[2] === '--release';
-const version = release ? '1.1.0' : '1.1.0-preview.1';
+const version = release ? '1.1.1' : '1.1.1-preview.1';
 const root = resolve('build', 'guide');
 mkdirSync(root, { recursive: true });
 const entries = { policy: 'server/guideDecisions.ts', client: 'src/guide/YourAiGuide.tsx' };

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { promptParts } from "../domain/prompting/promptParts";
 import { lessonPath } from "./lessonPath";
 import { descriptionLimit, guideKinds, localOnlyReason, type GuideDecision, type GuideKind, type LessonReference } from "./contract";
 import { requestGuide, type GuideOutcome } from "./client";
@@ -130,13 +131,22 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
           hint ? "This lesson’s hint" : "Try this"}</strong>}
         <p>{hint || (decision ? coachingHint(decision) : localHints[kind])}</p>
         {resource && resourcePath && <a href={resourcePath}>{resource.title}</a>}
-        {kind === "prompt" && text && <button className="guideEdit" type="button" onClick={() => field.current?.focus()}>
-          Edit my prompt</button>}
         {kind === "choose" && onChoose && !block && !localOnly &&
           <button type="button" onClick={() => onChoose(text.trim(), decision?.kind === "choose" ? decision : undefined)}>
             Match my tools locally</button>}
       </div>}
     </div>
+    {kind === "prompt" && outcome && <div className="guidePractice">
+      <details>
+        <summary>Check all eight parts yourself</summary>
+        <p>Pick the question that matters most for your task. You can do this without sending anything.</p>
+        <dl>{Object.entries(promptParts).map(([name, question]) =>
+          <div key={name}><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
+        <p>Afterwards, check the answer against your facts.</p>
+      </details>
+      {text && <button className="guideEdit" type="button" onClick={() => field.current?.focus()}>
+        Edit my prompt</button>}
+    </div>}
     <p>{kind === "safety" ? "This check can miss risks. It never grants permission or certifies safety." :
       "Use your own judgement. The guide can miss details."}</p>
   </form>;

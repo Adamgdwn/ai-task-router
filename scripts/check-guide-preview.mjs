@@ -45,6 +45,15 @@ try {
       const menu = page.getByRole("combobox");
       const consent = page.getByRole("checkbox");
       const hint = page.locator(".guideHint");
+      const checklist = page.locator(".guidePractice");
+      const checkPractice = async () => {
+        const before = posts.length;
+        await checklist.locator("summary").click();
+        assert.deepEqual(await checklist.locator("dt").allTextContents(),
+          ["Role", "Background", "Job", "Why", "Reader", "Facts", "Limits", "Shape"]);
+        assert.equal(posts.length, before);
+        await noOverflow();
+      };
       const noOverflow = async () => assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth + 1));
       const go = async () => {
         await page.goto(origin + "/src/tests/guide/index.html");
@@ -72,6 +81,7 @@ try {
       assert.equal(await consent.count(), 0);
       await field.fill("Give me the answer to step three.");
       assert.equal(await page.locator(".aiGuide button").count(), 0);
+      assert.equal(await checklist.count(), 0);
       const longer = "Use only these fictional examples. ".repeat(25);
       await field.fill(longer);
       await consent.check();
@@ -88,6 +98,7 @@ try {
       await page.getByRole("checkbox", { name: /TypeSafe, an outside AI service, for this one check/ }).waitFor();
       await click("Show a general tip");
       await hint.getByText(/Nothing was sent/).waitFor();
+      await checkPractice();
       assert.equal(posts.length, 0);
       await consent.check();
       await field.fill("Write about a fictional garden.");
@@ -96,6 +107,7 @@ try {
       await click("Check it");
       await hint.getByText(/Who will read/).waitFor();
       assert.equal(await hint.locator("strong").innerText(), "Reader");
+      await checkPractice();
       await click("Edit my prompt");
       assert(await field.evaluate(el => el === document.activeElement));
       assert.equal(await field.inputValue(), "Write about a fictional garden.");
@@ -125,7 +137,15 @@ try {
       assert.equal(await field.inputValue(), "");
       assert.equal(await consent.count(), 0);
       assert.equal(posts.length, 4);
+      samples.prompt = "unclear";
+      await field.fill("I want to try a new example.");
+      await consent.check();
+      await click("Check it");
+      await hint.getByText(/unsure/).waitFor();
+      await checkPractice();
+      samples.prompt = "audience";
       await menu.selectOption("stuck");
+      assert.equal(await checklist.count(), 0);
       await field.fill("I need help to answer the vacation questions.");
       await consent.check();
       await click("Check it");
