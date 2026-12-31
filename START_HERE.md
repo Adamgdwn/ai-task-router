@@ -1,8 +1,8 @@
 # 2026-07-09T03:04:01+00:00 - Start Here
 
-Last Updated: 2026-12-30T21:49:24-06:00
+Last Updated: 2026-12-31T13:35:05-06:00
 Status: draft
-Status Updated: 2026-12-30T21:49:24-06:00
+Status Updated: 2026-12-31T13:35:05-06:00
 Owner: Project Owner
 
 ## Current Plan
@@ -25,7 +25,7 @@ Current priorities:
 
 ## Current Build Pathway
 
-**Resume with [Chunk 17](docs/2026-07-09-current-build-pathway.md#chunk-17---pinned-guide-and-lesson-return).** The [pinned handoff](docs/2026-12-30%20-%20Router%20Coordination.md) covers the Guide and free Router builds. The website still needs to integrate and validate them. The [current deployment inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md) remains the rollback baseline.
+**Resume with [Chunk 18](docs/2026-07-09-current-build-pathway.md#chunk-18---routing-language-and-lesson-help).** Use the [1.1.1 handoff](docs/2026-12-31%20-%20Router%20Coordination.md) for the new package and free Router. The [research and Marketing trial](docs/2026-12-31%20-%20Router%20Research%20and%20Validation.md) identify two missed criteria. Keep production Guide activation separate. The [1.0.0 handoff](docs/2026-12-30%20-%20Router%20Coordination.md) is the previous website pin.
 
 Do not load superseded pathway archives during normal startup. Use the active pathway above for current chunks, validation expectations, and handoff.
 

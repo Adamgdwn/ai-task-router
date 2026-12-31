@@ -1,15 +1,15 @@
 # 2026-07-09T03:04:01+00:00 - Current Build Pathway
 
 Document ID: PATH-ENG-002
-Version: 1.27.0
+Version: 1.28.0
 Status: active
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
-Last Reviewed: 2026-12-30
+Last Reviewed: 2026-12-31
 Next Review: During the next substantial build session
-Last Updated: 2026-12-30T21:49:24-06:00
-Status Updated: 2026-12-30T21:49:24-06:00
+Last Updated: 2026-12-31T13:35:05-06:00
+Status Updated: 2026-12-31T13:35:05-06:00
 
 ## Purpose
 
@@ -460,10 +460,20 @@ Owner: Router maintainer
 
 Adam approved the revised privacy rule before use. The checks screen for sensitive details and assessed answers. Removed the extra fit veto. Only prompt checks accept up to 1,200 characters. The site decides progression. Both the free app and Guide restrict lesson links to known paths. [Pinned artifacts and host instructions](2026-12-30%20-%20Router%20Coordination.md) refer to source `d1075d2`. No production changes or repository move.
 
+### Chunk 18 - Routing language and lesson help
+
+Status: task complete
+Status Updated: 2026-12-31T13:35:05-06:00
+Owner: Router maintainer
+
+Guide 1.1.1 and the free Router are pinned to `3fd007b`. The [research and validation](2026-12-31%20-%20Router%20Research%20and%20Validation.md) cover routing language, learner control, the local prompt checklist and the Marketing trial. The [handoff](2026-12-31%20-%20Router%20Coordination.md) identifies the two remaining evaluation gaps. No change to website code or production settings.
+
 ## Validation Log
 
 | Timestamp | Command | Result | Notes |
 |---|---|---|---|
+| 2026-12-31T13:35:05-06:00 | Clean build, scan, unit, script, browser and packaging checks | pass | 435 unit, 9 script, 14 workflows, 294 routing cases and three Guide engines. Two identical releases. Host endpoint and lesson tests with the extracted policy passed. |
+| 2026-12-31T13:35:05-06:00 | Paid Marketing trial | mixed | 26 authorized fictional checks. Prompt accuracy and comparison with local choice missed the pre-set targets. No repeat calls. |
 | 2026-12-30T21:49:24-06:00 | Clean npm install, unit and script suites, browser workflows, build, scan, Guide and static release scripts | pass | Identical hashes on two builds. Mounted offline smoke passed. Corrected the mobile test to use the visible My AI Tools tab. |
 | 2026-12-30T21:49:24-06:00 | Fictional evaluation and host boundary | pass | 172 paid calls, four local blocks. All preset thresholds passed. Temporary host tests passed 41 checks with simulated dependencies. |
 | 2026-07-09T03:04:01+00:00 | `bash scripts/governance-preflight.sh` | pass | 0 warnings before extracting the compact active pathway. |
@@ -689,6 +699,10 @@ Acceptance result:
 The active pathway now includes a chunk queue and six plan chunks with objective, user outcome, likely files, non-goals, acceptance criteria, validation expectations, and stop condition. `START_HERE.md` now points new sessions to the chunk queue and names Chunk 1 as the recommended next build chunk.
 
 ## Next Handoff
+
+2026-12-31T13:35:05-06:00 — Use the [1.1.1 handoff](2026-12-31%20-%20Router%20Coordination.md). Coordinate the static and Guide pins independently. Marketing needs a fresh evaluation. Keep the production switch and credentials with the website team.
+
+### Prior handoff
 
 2026-12-30T21:49:24-06:00 — Use the [1.0.0 handoff](2026-12-30%20-%20Router%20Coordination.md). Website integration, assessment enforcement, retention checks and deployment remain with the website team.
 
