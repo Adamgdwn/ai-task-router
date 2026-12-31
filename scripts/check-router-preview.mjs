@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import workday from "../src/tests/guide/cases-workday.json" with { type: "json" };
 
 const withJev = process.argv.includes("--jev");
 const server = await preview({ preview: { host: "127.0.0.1", port: 5196, strictPort: true } });
@@ -58,6 +59,17 @@ try {
   await page.setViewportSize({ width: 320, height: 800 });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth + 1));
   assert.equal(requests.length, withJev ? 1 : 0);
+  await choose("Task Router");
+  for (const group of Object.values(workday.areas)) {
+    const [, topic] = group.choose.find(([expected]) => expected === "unclear");
+    await page.locator("#task").fill(topic);
+    await choose("Find my best match");
+    await page.getByRole("button", { name: "Continue as written" }).waitFor();
+    assert.equal(await page.locator(".starterPrompt").count(), 0);
+    assert.equal(await page.locator("#task").inputValue(), topic);
+  }
+  assert.equal(requests.length, withJev ? 1 : 0);
+  console.log("PASS: nine short topics prompt for clarification before routing.");
   assert.deepEqual(errors, []);
   console.log("PASS: first-visit offline reload and complete local recommendation.");
 } finally {

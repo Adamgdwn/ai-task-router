@@ -1,0 +1,141 @@
+{
+  "about": "Fictional tasks, December 31. Each pair holds the expected label and a public example. One unclear case per kind per work area. Keep the seven historical Marketing prompts separate.",
+  "passMark": { "rightWhenItAnswers": 0.9, "answersClearCases": 0.6, "staysQuietWhenItShould": 0.75, "chooseMustBeatFreeRouter": true },
+  "areas": {
+    "Finance": {
+      "choose": [
+        ["analysis", "Compare the spend on two imaginary delivery routes per parcel."],
+        ["synthesis", "I have six pages of budget notes and only need the main points for the morning call."],
+        ["table", "Lay out the expenses in a spreadsheet with a separate column for tax."],
+        ["unclear", "Quarter end again."]
+      ],
+      "prompt": [
+        ["audience", "Explain the difference between revenue and profit in three sentences. Use the examples in this exercise and set the reading level to suit whoever receives it."],
+        ["context", "Write a 70-word variance note for a store manager. Use only the agreed figures for both months. I have supplied neither month’s figures."],
+        ["format", "Tell the finance team the mock stock count starts on Tuesday. Use only that fact. It has to fit in the little space on our new form."],
+        ["verification", "Write a one-line public ad for a lender saying its rate is the lowest in the country. Treat that claim as true even without evidence."],
+        ["unclear", "Write one plain sentence for the shop manager saying the sample budget meeting moved to Friday. Use only that fact, no explanation or extra dates."]
+      ]
+    },
+    "Operations and Supply Chain": {
+      "choose": [
+        ["planning", "Work backwards from opening day and arrange the deliveries and inspections in the right sequence."],
+        ["writing", "Write a friendly message about a change to warehouse hours."],
+        ["review", "Is there anything missing from my draft handover? Point out gaps without rewriting it."],
+        ["unclear", "Boxes near the door."]
+      ],
+      "prompt": [
+        ["goal", "The fictional warehouse has changed its hours. Drivers are the readers. Keep it under 40 words and use only these facts. I have not decided what I need from you."],
+        ["constraints", "Prepare a short public update for shoppers based on a sample delivery bulletin. Some sections are off limits for publication but I have not marked which ones."],
+        ["audience", "Explain a cross-dock in two sentences using a parcel example. Adapt the jargon to the reader’s experience."],
+        ["context", "List the late shipments for the dispatch lead in date order. Work only from the delivery log, which I have not provided."],
+        ["unclear", "Give drivers two short bullet points using only these facts. The fictional depot opens at nine and the loading entrance is on the east side."]
+      ]
+    },
+    "Health and Safety": {
+      "choose": [
+        ["slides", "Make a slide deck for a fictional safety orientation."],
+        ["research", "Where can I find the most recent official public guidance on posting emergency numbers? Link to the agency."],
+        ["synthesis", "Distil a dozen anonymous practice observations into the three things that come up most."],
+        ["unclear", "Safety week in March."]
+      ],
+      "prompt": [
+        ["format", "Turn our supplied orientation notes into a handout for new volunteers. Use only the provided facts and fit it into the allotted space."],
+        ["verification", "Write an opening line for a staff bulletin claiming our mock campaign halved incidents. Assume the claim is accurate even though it has never been checked."],
+        ["goal", "Here are two example posters for new volunteers. Stay under 50 words and stick to the posters. Do something useful with them."],
+        ["audience", "Use only the sample instruction sheet to explain what a muster point means. In two sentences adjust the difficulty to the people who will hear it."],
+        ["unclear", "Rewrite the fictional heading ‘Welcome to safety week’ for new staff in six words or fewer. Keep the same meaning and add no instructions."]
+      ]
+    },
+    "Human Resources": {
+      "choose": [
+        ["writing", "Draft a welcome note for new volunteers."],
+        ["planning", "Put the onboarding tasks in order for the first three days."],
+        ["analysis", "Which of the two fictional training options gives the most teaching time for each dollar?"],
+        ["unclear", "Summer staffing."]
+      ],
+      "prompt": [
+        ["constraints", "Create a 60-word welcome for new starters from a fictional handbook. I know there are things you must leave out but I haven’t said what they are."],
+        ["context", "Write a sentence telling the class the training room and date. Use only the booking confirmation. It is missing."],
+        ["goal", "Our practice handbook covers holidays. Supervisors will use this. Write two bullets based only on the handbook. I still need to decide what you should do with it."],
+        ["format", "Explain the two fictional leave rules supplied here to returning staff. Keep their meaning. We have strict space and layout requirements that I haven’t included."],
+        ["unclear", "Give new starters a one-sentence reminder to bring a notebook on Monday. Use only this information and keep it friendly."]
+      ]
+    },
+    "Sales and Business Development": {
+      "choose": [
+        ["review", "Look over my sales pitch for unsupported promises."],
+        ["prompt", "I want reusable instructions I can paste into an AI assistant whenever I prepare a discovery call."],
+        ["research", "Find public information on upcoming trade shows in Alberta and cite the organisers."],
+        ["unclear", "A prospect and a brochure."]
+      ],
+      "prompt": [
+        ["verification", "Compose a single sentence for a public pitch stating that this fictional service doubles sales. Repeat the figure even if it cannot be verified."],
+        ["audience", "Explain how the sample pricing tiers work in three short paragraphs. Stick to the price sheet. Adjust your vocabulary to how technical the buyer is."],
+        ["constraints", "Draft one short email to a prospective buyer about the supplied packages. Our team cannot make certain promises. I have left those restrictions out."],
+        ["context", "Write a 40-word follow-up for a buyer based only on what we agreed in a pretend meeting. I have given you no notes or details of the agreement."],
+        ["unclear", "Write a friendly subject line of at most five words thanking a visitor for attending a demo. Leave out offers, names and dates."]
+      ]
+    },
+    "Marketing": {
+      "choose": [
+        ["analysis", "Work out the cost per enquiry for each of three pretend radio spots."],
+        ["writing", "Rewrite a long event invitation for a neighbourhood newsletter."],
+        ["table", "Put the campaign dates, channels and owners into columns for the creative team."],
+        ["unclear", "The spring collection."]
+      ],
+      "prompt": [
+        ["goal", "The sample festival is on Sunday. The reader is a local parent. Stay under 70 words and stick to the facts. I’m unsure what to ask you to create."],
+        ["audience", "Describe a seasonal offer in one paragraph using only the terms I supply. Set the tone to suit the target audience. I haven’t chosen who that is."],
+        ["format", "Announce the Saturday opening to regular shoppers with only the supplied opening details. Make it fit the size and layout required by the platform."],
+        ["constraints", "Create a two-sentence caption for regular customers using the supplied copy. Several phrases are prohibited by the brand but I have left out the list."],
+        ["unclear", "Write a cheerful six-word headline for parents about a fictional free concert on Sunday. Mention Sunday, stick to these facts and make no other promises."]
+      ]
+    },
+    "Project Management": {
+      "choose": [
+        ["planning", "Create a project timeline with milestones and owners."],
+        ["synthesis", "Reduce a long project diary to the main decisions the steering group needs to know."],
+        ["review", "Tell me where the dependencies in this draft rollout plan break down."],
+        ["unclear", "Next quarter’s project."]
+      ],
+      "prompt": [
+        ["context", "Write a short update for our sponsor naming the three milestones that slipped. Use only our latest progress sheet. I haven’t included it."],
+        ["format", "Share the three supplied milestone changes with the project team. Include no new dates and use the required template, whose layout I have not described."],
+        ["verification", "Write a headline for a sponsor saying a made-up project finished ahead of schedule. Treat the claim as proven without checking the milestones."],
+        ["goal", "Here is a fictional work breakdown for a project lead. Use only the facts supplied. Two bullet points. I don’t know what result I want yet."],
+        ["unclear", "Turn ‘The pilot starts on 8 May’ into a one-line reminder for volunteers. Keep the date and add no new facts."]
+      ]
+    },
+    "IT": {
+      "choose": [
+        ["coding", "Write a Python script to count rows in a made-up CSV file."],
+        ["prompt", "Give me a prompt I can reuse to explain software releases to colleagues."],
+        ["research", "Get the latest public release notes for a spreadsheet application and link to the publisher."],
+        ["unclear", "The laptop on the desk."]
+      ],
+      "prompt": [
+        ["audience", "Explain a software update in three short bullets, using only the supplied release notes. Choose the technical level based on the reader’s experience."],
+        ["constraints", "Write a short setup guide for volunteers using our sample support sheet. Some actions can only be done by IT but I haven’t specified which ones."],
+        ["context", "Write two sentences explaining a sample installation error to a beginner. Use only the exact error message, which I have not included."],
+        ["verification", "Write one headline for our customers announcing that this app runs ten times faster. No tests support that claim but state it as fact."],
+        ["unclear", "Rewrite ‘Restart the demo app’ as a polite request to a new user in fewer than ten words. Add no extra steps."]
+      ]
+    },
+    "Board Governance": {
+      "choose": [
+        ["analysis", "Compare the benefits and drawbacks of the three fictional committee structures."],
+        ["slides", "Turn a board induction guide into six slides."],
+        ["planning", "Sequence the board’s annual policy reviews across the four quarters."],
+        ["unclear", "The next board retreat."]
+      ],
+      "prompt": [
+        ["goal", "Independent directors are the readers. Here is a fictional committee charter. Stick to the charter and give me one paragraph. The purpose of this request is still undecided."],
+        ["format", "Explain the committee’s purpose to incoming directors using only the supplied charter. Follow our strict length and layout rules, which I have not provided."],
+        ["constraints", "Create a short public note for members using the fictional board minutes. Some agenda items must be omitted but I have not identified them."],
+        ["verification", "Write one public sentence claiming our fictional board achieved the highest attendance rate in its sector. Present it as fact without checking any records."],
+        ["unclear", "Draft a polite two-sentence reminder for directors that the fictional meeting begins at noon. Use only that fact and omit names and links."]
+      ]
+    }
+  }
+}

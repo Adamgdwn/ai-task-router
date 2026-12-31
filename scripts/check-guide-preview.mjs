@@ -1,11 +1,18 @@
 // Exercise the component with simulated website responses only. No access system or hosted API.
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
 
+const kit = process.env.GUIDE_KIT;
 const server = await createServer({
-  configFile: false, envFile: false, plugins: [react()], logLevel: "error",
+  configFile: false, envFile: false, plugins: [react(), kit && {
+    name: "test-packed-guide", enforce: "pre",
+    resolveId(id) {
+      if (id === "./YourAiGuide") return resolve(kit, "client.js");
+    },
+  }], logLevel: "error",
   server: { host: "127.0.0.1", port: 5197, strictPort: true, hmr: false },
 });
 await server.listen();
@@ -48,15 +55,21 @@ try {
       const checklist = page.locator(".guidePractice");
       const checkPractice = async () => {
         const before = posts.length;
-        await checklist.locator("summary").click();
-        assert.deepEqual(await checklist.locator("dt").allTextContents(),
+        assert.deepEqual(await checklist.locator(".guideParts button").allTextContents(),
           ["Role", "Background", "Job", "Why", "Reader", "Facts", "Limits", "Shape"]);
+        await click("Reader");
+        await checklist.getByText("Who will read it?").waitFor();
         assert.equal(posts.length, before);
         await noOverflow();
       };
       const noOverflow = async () => assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth + 1));
       const go = async () => {
         await page.goto(origin + "/src/tests/guide/index.html");
+        if (kit) {
+          await page.addStyleTag({ path: resolve(kit, "guide.css") });
+          assert(await page.evaluate(() => performance.getEntriesByType("resource")
+            .some(r => new URL(r.name).pathname.endsWith("/client.js") && !r.name.includes("vite/"))));
+        }
         await field.waitFor();
       };
       await go();
@@ -96,7 +109,7 @@ try {
         assert((await page.locator(".guideNotice").innerText()).includes(fragment));
       }
       await page.getByRole("checkbox", { name: /TypeSafe, an outside AI service, for this one check/ }).waitFor();
-      await click("Show a general tip");
+      await click("Check on this device");
       await hint.getByText(/Nothing was sent/).waitFor();
       await checkPractice();
       assert.equal(posts.length, 0);
@@ -137,6 +150,37 @@ try {
       assert.equal(await field.inputValue(), "");
       assert.equal(await consent.count(), 0);
       assert.equal(posts.length, 4);
+      await field.fill("JOB: Write a notice.\nREADER: ___\nSHAPE: A single line.");
+      assert.equal(await consent.count(), 0);
+      await click("Check on this device");
+      await hint.getByText(/Reader line still needs/).waitFor();
+      await click("Work on Reader");
+      await page.waitForFunction(() => document.activeElement?.tagName === "TEXTAREA");
+      await page.keyboard.insertText("Event volunteers");
+      assert.equal(await field.inputValue(), "JOB: Write a notice.\nREADER: Event volunteers\nSHAPE: A single line.");
+      assert.equal(await consent.isChecked(), false);
+      await consent.check();
+      await click("Pilot fixture");
+      assert.equal(await field.inputValue(), "");
+      await field.fill("Draft a one-page handover.");
+      assert.equal(await consent.count(), 0);
+      await click("Check on this device");
+      await checkPractice();
+      await click("Work on Reader");
+      await page.waitForFunction(() => document.activeElement?.tagName === "TEXTAREA");
+      assert.equal(await field.inputValue(), "Draft a one-page handover.\n\nREADER: ");
+      assert.equal(posts.length, 4);
+      await menu.selectOption("stuck");
+      await field.fill("Where do I start with this fictional example?");
+      await consent.waitFor();
+      await click("Pilot fixture");
+      samples.prompt = "context";
+      await field.fill("Write an explanation of a changed timetable.");
+      await consent.check();
+      await click("Check it");
+      await hint.getByText(/One detail to clarify/).waitFor();
+      assert.equal(await checklist.locator('[aria-pressed="true"]').count(), 0);
+      await checkPractice();
       samples.prompt = "unclear";
       await field.fill("I want to try a new example.");
       await consent.check();
@@ -236,4 +280,8 @@ try {
       console.log("PASS", engine.name(), width, "free, 4 remote modes + local next lesson, revocation, quota, offline fallback, stale request, assessment, links, privacy, actual local free-tool result");
     } finally { await browser.close(); }
   }
-} finally { await server.close(); }
+} finally {
+  const closing = server.close();
+  server.httpServer?.closeAllConnections();
+  await closing;
+}

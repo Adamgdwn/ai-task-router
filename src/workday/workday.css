@@ -1,0 +1,21 @@
+body { margin: 0; background: #f1f6fa; }
+.aiGuide.workday { width: min(100%, 68rem); margin: auto; padding: clamp(1rem,4vw,3rem); background: none; border: 0; }
+.workday header, .workday .actions { display: flex; align-items: center; gap: 1rem; justify-content: space-between; }
+.workday header img { width: 26%; }
+.workday .eyebrow { font-size: .8rem; color: #075f78; letter-spacing: .09em; text-transform: uppercase; }
+.workday h1 { margin: .25rem 0 .6rem; font: 500 clamp(2.25rem,5vw,3.4rem)/1.05 Georgia,serif; }
+.workday nav, .workday .columns { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; margin: 1.25rem 0; }
+.workday nav button[aria-pressed=false] { background: transparent; color: #075f78; }
+.workday .columns { grid-template-columns: 1.2fr 1fr; gap: 1rem; align-items: start; }
+.workday section { min-width: 0; padding: clamp(1rem,2vw,1.5rem); background: white; border: 1px solid #d5dee4; border-radius: 1.25rem; display: grid; gap: .8rem; }
+.workday h2 { margin-bottom: 0; }
+.workday textarea { line-height: 1.55; }
+.workday #feedback, .workday footer { font-size: .91rem; }
+.workday button:disabled { cursor: default; background: #4a5865; }
+@media (max-width: 740px) {
+  .workday .columns { grid-template-columns: minmax(0,1fr); }
+  .workday header { align-items: flex-start; gap: .35rem; }
+  .workday header img { margin-top: .5rem; width: 25%; }
+  .workday nav, .workday .actions { gap: .35rem; }
+  .workday nav button, .workday .actions button { padding: .45rem .3rem; font-size: .91rem; line-height: 1.3; }
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   applyEverydayToolSelection, getEverydayToolProvider, inferEverydayToolSelection, isEverydayToolSelected,
 } from "../../domain/defaults/everydayToolCatalog";
-import { canClassify } from "../../domain/routing/taskIntent";
+import { canClassify, localClassification } from "../../domain/routing/taskIntent";
 import { sensitivityClasses } from "../../domain/schemas";
 import { Icon } from "../Icon";
 import { jevEnabled, quickRoute } from "../state/quickRoute";
@@ -16,6 +16,7 @@ const tools = [
   ["gemini", "Gemini", "gemini-color"], ["copilot", "Copilot", "copilot-color"],
   ["perplexity", "Perplexity", "perplexity-color"],
 ] as const;
+const clarify = "What should the result be? Add a detail or continue as written.";
 const examples = [
   ["mail", "Rewrite an email", "Turn a long email into a friendly reply under 100 words. Keep the deadline and the request clear."],
   ["notes", "Summarize meeting notes", "Summarize these meeting notes into decisions and action items. List each owner and due date, flagging anything missing."],
@@ -74,6 +75,15 @@ export function StartHereScreen({ definition, onNavigate, routing, setup }: Prop
       setError("Pick at least one AI tool. You can try a free plan without signing in.");
       return;
     }
+    // Short topics often fall through to writing. Offer a single chance to clarify.
+    if (error !== clarify && text.split(/\s+/).length <= 5 && !/\?$|^(write|draft|rewrite|translate|explain|make|create|polish|edit|shorten|turn|fix|describe)\b/i.test(text)
+        && localClassification(text).intent === "writing") {
+      setConsent(false);
+      setError(clarify);
+      input.current?.focus();
+      return;
+    }
+    setError("");
     const request = new AbortController();
     pending.current = request;
     setBusy(true);
@@ -109,6 +119,7 @@ export function StartHereScreen({ definition, onNavigate, routing, setup }: Prop
               <textarea id="task" ref={input} value={draft.description} rows={4} aria-describedby="task-tip"
                 placeholder="e.g. Turn my meeting notes into a short email with clear next steps…"
                 onChange={(event) => { setPrevious(null); changeDescription(event.target.value); }} />
+              {error === clarify && <p role="alert">{error}</p>}
               <div className="inputTip" id="task-tip">
                 <span>Describe the job without sharing private details.</span>
                 {previous !== null && <button type="button" onClick={() => { changeDescription(previous); setPrevious(null); }}>Undo</button>}
@@ -170,14 +181,14 @@ export function StartHereScreen({ definition, onNavigate, routing, setup }: Prop
                 : "Optional for public descriptions up to 600 characters without private details or attached sources. Routing stays local."}</p>
             </div>}
             <div className="quickActions">
-              <button className="findMatch" type="submit">{busy ? "Checking task…" : "Find my best match"} <Icon name="arrow" /></button>
+              <button className="findMatch" type="submit">{busy ? "Checking task…" : error === clarify ? "Continue as written" : "Find my best match"} <Icon name="arrow" /></button>
               <button className="textLink" type="button" onClick={() => onNavigate("task-intake")}><Icon name="settings" /> Advanced options</button>
             </div>
           </fieldset>
           {!setup.dirty && setup.statusMessage === "Your choices were saved on this device." && <p role="status">{setup.statusMessage}</p>}
           {setup.status === "loading" && <p role="status">Loading your tools…</p>}
           {setup.errorMessage && <p role="alert">{setup.errorMessage} <button type="button" onClick={() => void setup.refresh()}>Retry</button></p>}
-          {(error || routing.routingStatus === "error" || routing.routingStatus === "invalid") &&
+          {error !== clarify && (error || routing.routingStatus === "error" || routing.routingStatus === "invalid") &&
             <p role="alert">{error || routing.validationErrors.form?.[0] || routing.routingMessage}</p>}
         </form>
 

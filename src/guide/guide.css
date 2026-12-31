@@ -38,7 +38,7 @@
 .aiGuide a { display: inline-block; margin-top: .65rem; color: #075f78; text-decoration: underline; }
 .aiGuide .guideEdit { background: white; color: #075f78; }
 .aiGuide .guidePractice { display: grid; gap: .5rem; }
-.aiGuide summary { color: #075f78; cursor: pointer; font-weight: 650; padding: .65rem 0; }
-.aiGuide dl { display: grid; gap: .6rem; margin: .8rem 0; }
-.aiGuide dt { font-weight: 650; }
-.aiGuide dd { margin: 0; }
+.aiGuide .guideParts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: .4rem; }
+.aiGuide .guideParts button { font-size: .94rem; padding: .45rem; }
+.aiGuide .guideParts [aria-pressed=false] { background: white; color: #075f78; border-color: #879aaa; }
+.aiGuide .guideExample { display: grid; gap: .5rem; padding: .8rem; background: #f2f7fb; border-radius: .65rem; }

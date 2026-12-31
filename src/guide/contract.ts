@@ -5,6 +5,10 @@ import { intents } from "../domain/routing/taskIntent.ts";
 export const guideKinds = ["choose", "prompt", "safety", "stuck"] as const;
 export type GuideKind = (typeof guideKinds)[number];
 
+// The website should enforce this list before reserving a paid call. This is a
+// product rollout choice only. It grants no access to a course or account.
+export const pilotKinds: readonly GuideKind[] = Object.freeze(["choose", "safety", "stuck"] as const);
+
 export const labels = {
   choose: Object.keys(intents) as (keyof typeof intents)[],
   prompt: ["goal", "audience", "context", "format", "constraints", "verification"],

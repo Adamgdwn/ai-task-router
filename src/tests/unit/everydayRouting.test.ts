@@ -1,7 +1,22 @@
 import { localClassification } from "../../domain/routing/taskIntent";
+import workday from "../guide/cases-workday.json";
 import { suppliedOnly } from "../../domain/routing/taskDecomposition";
 
 describe("everyday language in quick routing", () => {
+  it("covers the clear workday cases as regressions after the comparison", () => {
+    for (const { choose } of Object.values(workday.areas)) {
+      for (const [expected, task] of choose) {
+        if (expected !== "unclear") expect(localClassification(task).intent, task).toBe(expected);
+      }
+    }
+  });
+
+  it("separates an external link request from supplied material", () => {
+    const task = "Find the most recent official figures. Link to the source.";
+    expect(localClassification(task)).toEqual({ intent: "research", current: true, citations: true });
+    expect(localClassification(task + " Use only the notes I supply.")).toMatchObject({ current: false, citations: false });
+  });
+
   it.each([
     ["Write a script for a YouTube video about a new website.", "writing"],
     ["Create a podcast script on growing herbs.", "writing"],

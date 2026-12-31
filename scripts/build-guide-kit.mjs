@@ -12,7 +12,7 @@ import { inventory } from './website-release.mjs';
 assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--release'),
   'Use node scripts/build-guide-kit.mjs [--release]');
 const release = process.argv[2] === '--release';
-const version = release ? '1.1.1' : '1.1.1-preview.1';
+const version = release ? '1.2.0' : '1.2.0-preview.1';
 const root = resolve('build', 'guide');
 mkdirSync(root, { recursive: true });
 const entries = { policy: 'server/guideDecisions.ts', client: 'src/guide/YourAiGuide.tsx' };
@@ -83,6 +83,7 @@ const policy = await import(pathToFileURL(join(outDir, 'policy.js')));
 const component = await import(pathToFileURL(join(outDir, 'client.js')));
 assert.equal(typeof component.YourAiGuide, 'function');
 assert.equal(typeof policy.interpretGuide, 'function');
+assert.deepEqual(policy.pilotKinds, ['choose', 'safety', 'stuck']);
 const request = { version: 1, kind: 'prompt', sensitivity: 'public', consent: true, description: 'Draft a fictional example.' };
 assert.deepEqual(policy.guideModelInput(request).state, { description: request.description });
 assert(!policy.guideRequest.safeParse({ ...request, consent: false }).success);
@@ -97,10 +98,10 @@ assert(!policy.guideRequest.safeParse({ ...long, kind: 'choose' }).success);
 assert(policy.guideResponse.safeParse({ version: 1, kind: 'prompt', status: 'ok', label: 'audience' }).success);
 const smoke = join(outDir, 'consumer.ts');
 writeFileSync(smoke, [
-  'import { guideRequest, guideModelInput, interpretGuide } from "@oldskoolai/guide/policy";',
+  'import { guideRequest, guideModelInput, interpretGuide, pilotKinds } from "@oldskoolai/guide/policy";',
   'import { YourAiGuide, type GuideProps } from "@oldskoolai/guide/client";',
   'const props: GuideProps = { access: "standard", nextLesson: { path: "/learn/work/marketing/first-prompts", title: "First prompts" } };',
-  'const card = YourAiGuide(props);',
+  'const card = YourAiGuide({ ...props, remoteKinds: pilotKinds });',
   'const lesson: GuideProps = { access: "available", initialKind: "prompt", hintFor: ({ label }) => label === "example" ? "Check the example." : undefined };',
   'const result = interpretGuide(guideRequest.parse({}).kind, {});',
   'const input = guideModelInput({});',

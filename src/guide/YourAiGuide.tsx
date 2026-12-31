@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { promptParts } from "../domain/prompting/promptParts";
+import { firstBlank, prepareEdit, type PromptPart } from "./practice";
+import { PromptPractice } from "./PromptPractice";
 import { lessonPath } from "./lessonPath";
-import { descriptionLimit, guideKinds, localOnlyReason, type GuideDecision, type GuideKind, type LessonReference } from "./contract";
+import { descriptionLimit, guideKinds, localOnlyReason, pilotKinds, type GuideDecision, type GuideKind, type LessonReference } from "./contract";
 import { requestGuide, type GuideOutcome } from "./client";
 import { coachingHint, examples, localHints, names, promptFocus, questions } from "./coaching";
 import "./guide.css";
@@ -11,6 +12,8 @@ export type GuideProps = {
   access: "standard" | "available" | "assessment";
   context?: LessonReference;
   initialKind?: GuideKind;
+  // The website owns enforcement. Use a narrower scope for course pilots.
+  remoteKinds?: readonly GuideKind[];
   returnPath?: string;
   // The website supplies the next permitted unfinished lesson from its own progress data.
   nextLesson?: { path: string; title: string };
@@ -37,13 +40,13 @@ export function YourAiGuide(props: GuideProps) {
     <h2>Your AI Guide</h2>
     {props.access === "assessment"
       ? <p>Use your own judgement for this activity. Return to the lesson to review the skill.</p>
-      : <GuideForm {...props} key={JSON.stringify([props.access, props.context, props.localOnly, props.returnPath, props.initialKind])} />}
+      : <GuideForm {...props} key={JSON.stringify([props.access, props.context, props.localOnly, props.returnPath, props.initialKind, props.remoteKinds])} />}
     {next && props.nextLesson?.title && <p><a href={next}>What should I do next? {props.nextLesson.title}</a></p>}
     {back && <a href={back}>Back to your lesson</a>}
   </section>;
 }
 
-function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFor, localOnly }: GuideProps) {
+function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFor, localOnly, remoteKinds = pilotKinds }: GuideProps) {
   const [kind, setKind] = useState<GuideKind>(initialKind && guideKinds.includes(initialKind) ? initialKind : "choose");
   const fieldId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -51,6 +54,7 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<GuideOutcome>();
+  const [editNote, setEditNote] = useState("");
   const active = useRef<AbortController | null>(null);
   const resultPanel = useRef<HTMLDivElement>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -59,19 +63,39 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
   }, [outcome]);
   const limit = descriptionLimit(kind);
   const block = localOnlyReason(text, kind);
-  const canSend = access === "available" && !localOnly && !block;
+  const blank = kind === "prompt" && !block ? firstBlank(text) : undefined;
+  const canSend = access === "available" && !localOnly && !block && !blank && remoteKinds.includes(kind);
   const decision = outcome?.source === "guide" ? outcome.decision : undefined;
   const lessonHint = decision?.kind === "stuck" ? hintFor?.(decision) : undefined;
   const hint = typeof lessonHint === "string" ? lessonHint.trim() : "";
   const resource = decision?.kind === "stuck" ? resourceFor?.(decision) : undefined;
   const resourcePath = lessonPath(resource?.path);
+  const promptDecision = decision?.kind === "prompt" ? decision : undefined;
+  const clarify = promptDecision?.label === "context";
+  const focus = blank?.part ?? (promptDecision?.label === "audience" ? "Reader" :
+    promptDecision?.label === "constraints" ? "Limits" : promptDecision?.label === "format" ? "Shape" : undefined);
 
   function clear() {
     active.current?.abort();
     active.current = null;
     setOutcome(undefined);
+    setEditNote("");
     setConsent(false);
     setBusy(false);
+  }
+  function editPrompt(part?: PromptPart) {
+    const target = field.current;
+    if (!target) return;
+    if (!part) { target.focus(); return; }
+    const edit = prepareEdit(text, part, limit);
+    clear();
+    if (edit) setText(edit.text);
+    else setEditNote("Shorten the prompt first so there is room for another detail.");
+    requestAnimationFrame(() => {
+      if (field.current !== target) return;
+      target.focus();
+      if (edit && target.value === edit.text) target.setSelectionRange(edit.start, edit.end);
+    });
   }
   async function check(event: FormEvent) {
     event.preventDefault();
@@ -106,6 +130,8 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
       aria-describedby={fieldId + "-count " + fieldId + "-privacy"} placeholder={examples[kind]}
       spellCheck={false} value={text} onChange={event => { clear(); setText(event.target.value); }} />
     <small id={fieldId + "-count"}>{text.length} / {limit} characters</small>
+    {editNote && <p role="status">{editNote}</p>}
+    {kind === "prompt" && !canSend && !block && <p>This prompt check stays on your device.</p>}
     <p id={fieldId + "-privacy"}>Use a public or invented example. Leave out names, addresses, other contact details, private work and course answers. The privacy check can miss things.</p>
     {text.trim() && block && <p role="status">{block === "assessment"
       ? "Do assessed work yourself. Review the lesson before trying again."
@@ -122,31 +148,25 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
         {context && " OldSkoolAI also checks your course and lesson access."}</span>
     </label>}
     {block !== "assessment" && <button type="submit" disabled={busy}>
-      {busy ? "Checking…" : consent && canSend ? "Check it" : "Show a general tip"}</button>}
+      {busy ? "Checking…" : consent && canSend ? "Check it" :
+        kind === "prompt" && !block ? "Check on this device" : "Show a general tip"}</button>}
     <div role="status" aria-live="polite" aria-atomic="true">
       {outcome && <div className="guideHint" ref={resultPanel}>
         {outcome.source === "local" && <p>{fallback[outcome.reason]}
           {outcome.retrySeconds && " Try again in about " + Math.ceil(outcome.retrySeconds / 60) + " min."}</p>}
-        {decision && <strong>{decision.kind === "prompt" ? promptFocus[decision.label] :
+        {decision && <strong>{clarify ? "One detail to clarify" : decision.kind === "prompt" ? promptFocus[decision.label] :
           hint ? "This lesson’s hint" : "Try this"}</strong>}
-        <p>{hint || (decision ? coachingHint(decision) : localHints[kind])}</p>
+        <p>{blank ? `The ${blank.part} line still needs your words. Fill it in if it matters to your task.` :
+          clarify ? "I can’t tell which detail would help. Consider the reader, the facts, the limits or the shape." :
+          hint || (decision ? coachingHint(decision) : localHints[kind])}</p>
         {resource && resourcePath && <a href={resourcePath}>{resource.title}</a>}
         {kind === "choose" && onChoose && !block && !localOnly &&
           <button type="button" onClick={() => onChoose(text.trim(), decision?.kind === "choose" ? decision : undefined)}>
             Match my tools locally</button>}
       </div>}
     </div>
-    {kind === "prompt" && outcome && <div className="guidePractice">
-      <details>
-        <summary>Check all eight parts yourself</summary>
-        <p>Pick the question that matters most for your task. You can do this without sending anything.</p>
-        <dl>{Object.entries(promptParts).map(([name, question]) =>
-          <div key={name}><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
-        <p>Afterwards, check the answer against your facts.</p>
-      </details>
-      {text && <button className="guideEdit" type="button" onClick={() => field.current?.focus()}>
-        Edit my prompt</button>}
-    </div>}
+    {kind === "prompt" && outcome && (!block || block === "unclear") &&
+      <PromptPractice focus={focus} onEdit={editPrompt} hasText={Boolean(text)} />}
     <p>{kind === "safety" ? "This check can miss risks. It never grants permission or certifies safety." :
       "Use your own judgement. The guide can miss details."}</p>
   </form>;

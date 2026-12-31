@@ -645,6 +645,27 @@ test("clarifies empty requests and flags likely personal records before copying"
   await expect(page.locator(".starterPrompt")).toHaveCount(0);
 });
 
+test("a short topic can be clarified or used as written", async ({ page }) => {
+  await openApp(page);
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await click("Claude");
+  const input = page.locator("#task");
+  await input.fill("The spring collection.");
+  await click("Find my best match");
+  await expect(page.getByRole("alert")).toContainText("What should the result be?");
+  await expect(input).toBeFocused();
+  await expect(page.locator(".starterPrompt")).toHaveCount(0);
+  await input.fill("Draft a short announcement.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await click("Find my best match");
+  await expect(page.locator(".starterPrompt")).toContainText("Draft a short announcement.");
+  await click("Task Router");
+  await input.fill("Summer staffing.");
+  await click("Find my best match");
+  await click("Continue as written");
+  await expect(page.locator(".starterPrompt")).toContainText("Summer staffing.");
+});
+
 test("a single search assistant can help with a simple public rewrite", async ({ page }) => {
   await openApp(page);
   for (const name of ["Perplexity", "Rewrite an email", "Find my best match"]) {

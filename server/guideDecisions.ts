@@ -16,12 +16,12 @@ const criteria: { [K in GuideKind]: Record<GuideLabel<K>, string> } = {
     prompt: "Prepare instructions for another AI.",
   },
   prompt: {
-    goal: "The task or intended outcome is missing or unclear.",
-    audience: "The intended reader or level of language would change the result.",
-    context: "Essential background or permitted source material is missing.",
-    format: "The expected shape or length of the output is unspecified.",
-    constraints: "A boundary on scope or allowed steps is needed.",
-    verification: "Important factual claims need evidence or an uncertainty check.",
+    goal: "Job or Why. The learner has not decided what to make or what it should achieve.",
+    audience: "Reader. Who will read it or their expertise is missing and affects wording, tone or complexity.",
+    context: "Role, Background or Facts. Missing situation, data or source needed to do the job. Excludes reader details.",
+    format: "Shape. The required layout, length or output form is unclear.",
+    constraints: "Limits. Missing boundaries on what may be used, promised, included or done.",
+    verification: "A specific factual claim needs evidence or checking before anyone relies on it.",
   },
   safety: {
     privacy: "Identifying information or disclosure could harm someone.",
@@ -38,7 +38,7 @@ const criteria: { [K in GuideKind]: Record<GuideLabel<K>, string> } = {
 };
 const questions: Record<GuideKind, string> = {
   choose: "What is the primary deliverable of this task?",
-  prompt: "Which single missing instruction would most improve this practice prompt?",
+  prompt: "Which ONE gap most affects this practice prompt? Prefer an explicitly missing detail. A short prompt can be complete. Choose unclear if no single change is needed.",
   safety: "Which one risk is most important to raise in this hypothetical scenario?",
   stuck: "What type of hint would address the learner's stated obstacle?",
 };
@@ -100,4 +100,4 @@ export function interpretGuide(kind: GuideKind, raw: unknown): { result: GuideRe
 }
 
 // Re-export the exact wire validators for the host's authenticated endpoint.
-export { guideRequest, guideResponse };
+export { guideRequest, guideResponse, pilotKinds } from "../src/guide/contract.ts";
