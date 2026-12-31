@@ -1,8 +1,8 @@
 # 2026-07-09T03:04:01+00:00 - Start Here
 
-Last Updated: 2026-12-30T17:35:18-06:00
+Last Updated: 2026-12-30T19:31:07-06:00
 Status: draft
-Status Updated: 2026-12-30T17:35:18-06:00
+Status Updated: 2026-12-30T19:31:07-06:00
 Owner: Project Owner
 
 ## Current Plan
@@ -25,7 +25,7 @@ Current priorities:
 
 ## Current Build Pathway
 
-**Resume with [Chunk 15 in the current build pathway](docs/2026-07-09-current-build-pathway.md#chunk-15---oldskoolai-website).** The [router](https://oldskoolai.com/tools/ai-task-router/index.html) is live on the training website. The working trees in the router and website repositories still need a scoped commit and push when requested.
+**Resume with [Chunk 16](docs/2026-07-09-current-build-pathway.md#chunk-16---release-protection-and-guide-preview).** Website main and Finance both contain the verified Router. The source sync uses the existing repository while the long-term layout remains undecided. Check the [release inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md) before another release. The isolated [Guide preview](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) has passed simulated checks. Host integration and live validation remain open.
 
 Do not load superseded pathway archives during normal startup. Use the active pathway above for current chunks, validation expectations, and handoff.
 
@@ -57,7 +57,7 @@ Risk-triggering work includes production, deployment, authentication, authorizat
 
 The [browser app](https://oldskoolai.com/tools/ai-task-router/index.html) and [public hub](https://oldskoolai.com/ai-task-router) now share the OldSkoolAI origin. The old Pages address is retained for previous plans in the original browser. Keep the desktop track retired per [ADR-0002](docs/decisions/adr-0002-abandon-desktop-track.md). Follow [the deployment guide](docs/deployment-guide.md) for future website builds.
 
-The hosted build runs entirely in the browser. Confirm consent, data handling, abuse controls and cost with Adam before enabling Jev. The estimator expansion and unrelated held scope remain paused.
+The free hosted build runs in the browser. Adam approved production Jev for qualifying paid learners on December 30. Coordinate activation through the website team with per-request consent, current grants, limits and fallback. The optional Pages demonstration is separate.
 
 Do not publish GitHub Release artifacts, signing workflows, updater flows, installable builds, social posts, custom-domain/DNS changes, live pricing tables, live pricing/model fetches, provider connections, exact public savings claims, identity documents, tax/banking details, private account screenshots, or external execution workflows without a separate approved chunk and release gate evidence.
 

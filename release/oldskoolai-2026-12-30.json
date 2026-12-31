@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "observed": "2026-12-30T17:50:54-06:00",
+  "source": "aab5e244d7dcab79ac567a71870a468358074a71",
+  "dirty": true,
+  "websiteBase": "d6e20d93950898e04f872fe3518450ecd535513f",
+  "mount": "/tools/ai-task-router/",
+  "files": {
+    "assets/index-B5Bqgz9G.css": "86154f989a45914dab393785f7fe8b247ffa2d30c77070e3193e9f4b08557803",
+    "assets/index-CgY0Xjpf.js": "48b4aec2a9ca534ecb0d548dbafa06c4953007261a8cb22cff6c19d443ef9f6e",
+    "brand/guided-ai-labs-logo-dark-safe.svg": "c8954d4395ed442c098fb3e4339df533d92e553a3251c40abdab5d1a38106103",
+    "brand/guided-ai-labs-mark.svg": "f3cc809ddb483f0c085798b429eb49fb5dca1f49341b10988a09091f8bb17d4e",
+    "brand/owl.png": "a75cb17f9db72b1843928badbcaf6da003cc69fac2cab8ab968b332cc8707364",
+    "brand/router.webp": "0f5ac90c1075fec2164b1147ce2ec2d371ea449a443bf02e319914d89274e2ca",
+    "index.html": "a98188fb52bf8902afcdee6db0f25ba97c03bef5f7064064863c5f23cd6e7f80",
+    "manifest.webmanifest": "6ba4a700864befbf8d200dadc5cfbe1a4ef75f10e697e29b08dd3f4322a369f6",
+    "pwa/icon-192.png": "50fb714bdb01aa429db489d3a7647748d01034bd874b5c5e1212f74018e75a78",
+    "pwa/icon-512.png": "545e4577eb5e570bad0d60f25b0e35471345709011e744fffd414777a03f9314",
+    "service-worker.js": "85915b2b9bd89d115019a4016149aabc4fc866f8c14f2d4dccc3cdb67e45e451",
+    "tools/LICENSE.txt": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a",
+    "tools/claude-color.svg": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364",
+    "tools/copilot-color.svg": "50d59ef2ab0930de15d657dbd21628536b0fee1f2c88306cfb9970cc79b45b92",
+    "tools/gemini-color.svg": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602",
+    "tools/openai.svg": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+    "tools/perplexity-color.svg": "8353f3ab20822f1a933224b0ea32cc39f0c32d5740f4af8c254b0f418e0a3a70"
+  }
+}

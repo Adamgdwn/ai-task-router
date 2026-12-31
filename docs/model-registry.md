@@ -1,15 +1,16 @@
 # Model Registry
 
-Last Updated: 2026-12-30T07:23:41-06:00
+Last Updated: 2026-12-30T18:05:38-06:00
 Status: active
 Owner: Technical Lead
-Status Updated: 2026-12-30T07:23:41-06:00
+Status Updated: 2026-12-30T18:05:38-06:00
 
 The default build uses local rules. Only the optional task classifier calls a provider. Labels shown in recommendations describe tools the user opens separately.
 
 | Model | Purpose and controls | Source | Review |
 | --- | --- | --- | --- |
 | TypeSafe `jev-1.16.0` | Task class and two evidence indicators, one request per public opt-in. Local fallback if uncertain or unavailable. No tools, credentials or generated prompts in the task data. | `server/jev.ts`, [TypeSafe models](https://docs.typesafe.ai/models) | 2026-12-30, review before hosted enablement or a version change |
+| Jev 1.16 Guide preview | Five bounded decisions, conservative abstention and no autonomous actions. Disabled in production. | `server/guideDecisions.ts` and [evaluation](2026-12-30%20-%20Guide%20Evaluation.md) | Verify quality, access and spend before activation. |
 
 | Catalog | Source | Reviewed | Owner | What goes stale |
 | --- | --- | --- | --- | --- |

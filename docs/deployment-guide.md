@@ -1,19 +1,50 @@
 # 2026-07-03T11:49:34-06:00 - Deployment Guide
 
-Last Updated: 2026-12-30T17:35:18-06:00
+Last Updated: 2026-12-30T18:09:07-06:00
 Status: active
-Status Updated: 2026-12-30T17:35:18-06:00
+Status Updated: 2026-12-30T18:09:07-06:00
 Owner: Technical Lead
 
 ## OldSkoolAI website release
 
 [Open the router](https://oldskoolai.com/tools/ai-task-router/index.html) from the [hub](https://oldskoolai.com/ai-task-router) or the [campaign page](https://oldskoolai.com/go/router). The previous Pages address remains available for older plans on their original device and browser. Browser storage cannot move automatically between these sites.
 
-1. Run the router tests, build, browser scenarios and release scan described in the README. Build again for the website with `VITE_JEV_ENABLED=false ./node_modules/.bin/vite build --base=/tools/ai-task-router/ --outDir tmp/website/tools/ai-task-router`.
-2. Review the destination for unrelated changes. Copy only the generated `assets`, `brand`, `pwa`, `tools`, `index.html`, `manifest.webmanifest` and `service-worker.js` into the website’s `public/tools/ai-task-router/`. Keep the icon licences. Omit Pages configuration, environment files and server code.
-3. Run the website governance check, typecheck, lint, tests and production build. Verify the manifest starts inside the router directory and its service worker has no control over other site pages.
-4. Stage the approved site on the existing Vercel project. Keep `src/lib/supabase` in the source upload. Compare the build to the currently serving deployment before promoting. Avoid overwriting concurrent site changes.
-5. In a fresh browser set the website’s diagnostic cookie before navigating and block the performance beacon. Check both launch pages, the exact published JS, CSS and illustration against the local files, offline reload and a private example. Use the full entry URL as `PLAYWRIGHT_BASE_URL` for the hosted browser tests.
+### Single source and reproducible delivery
+
+The Agent Picker Tool repository owns the application. The website owns the static destination and launch pages. The website should receive only the generated `public/tools/ai-task-router/` directory. Never develop a fork under the website or mix the separate paid preview into this bundle.
+
+1. Use Node 24 and the locked dependencies in a clean, reviewed Router checkout. Run `npm ci`, `npm run test -- --maxWorkers=1`, `node --test --test-concurrency=1 scripts/*.node-test.mjs`, `npm run build`, `npm run scan:web-rc` and the browser regressions in the README.
+2. Run `node scripts/website-release.mjs release` to generate a fresh directory under `build/oldskoolai/` containing `public/tools/ai-task-router/` and `receipt.json`. This command refuses dirty source. For review only, `candidate` permits local changes and marks the result ineligible for the Git gate. The free artifact omits Pages configuration, server code, credentials and the Jev endpoints.
+3. Workspace Codex should arrange an immutable CI artifact identified by the approved Router commit and receipt digest. Pin the receipt separately from the website change. The website job should fetch that exact artifact and replace only the generated subtree in a clean staging workspace. Keep the receipt outside public. Reject unapproved changes to the protected digest, including a receipt in the submitted branch. Neither this publication job nor any repository setting has been enabled.
+4. Claude can use the following automated import in a disposable, clean website CI workspace. The directory names below are supplied by the pipeline. Review the old subtree before replacement. Never use this against the active shared checkout.
+
+```bash
+set -eu
+: "${ROUTER_SOURCE:?}" "${ARTIFACT:?}" "${SITE:?}" "${TRUSTED_RECEIPT:?}"
+tool="$ROUTER_SOURCE/scripts/website-release.mjs"
+node "$tool" verify "$ARTIFACT" "$TRUSTED_RECEIPT"
+test -z "$(git -C "$SITE" status --porcelain)"
+test -d "$SITE/public"
+test ! -L "$SITE/public"
+test ! -L "$SITE/public/tools"
+test ! -L "$SITE/public/tools/ai-task-router"
+mkdir -p "$SITE/public/tools"
+if test -e "$SITE/public/tools/ai-task-router"; then
+  backup="$(mktemp -d "$SITE/../previous-router.XXXXXX")"
+  mv "$SITE/public/tools/ai-task-router" "$backup/"
+fi
+cp -R "$ARTIFACT/public/tools/ai-task-router" "$SITE/public/tools/"
+node "$tool" verify "$SITE" "$TRUSTED_RECEIPT"
+```
+
+5. After authorized commit, make this independent command a required check on the actual candidate SHA, using a trusted copy of the tool and receipt. `node "$tool" verify-ref "$SITE" "$CANDIDATE_SHA" "$TRUSTED_RECEIPT"`. It reads Git objects, so untracked files cannot mask a missing deployment. It also checks the expected launch wiring, old-plans link, test and header. A refactor may need an explicit review of those checks. A passing local check does not install CI protection.
+6. For the initial rescue only, omit the final receipt argument from both verification commands. This selects the pinned December receipt. See [release protection and exact scope](2026-12-30%20-%20Router%20Release%20Protection.md). The verified files are now preserved by website commit `8d606a5` and the Finance merge. No additional import is needed for this baseline.
+
+### Website validation and promotion
+
+1. Run the website governance check, typecheck, lint, tests and production build. Verify the manifest starts inside the router directory and its service worker has no control over other site pages.
+2. Stage the approved site on the existing Vercel project. Keep `src/lib/supabase` in the source upload. Compare the build to the currently serving deployment before promoting. Avoid overwriting concurrent site changes.
+3. In a fresh browser set the website’s diagnostic cookie before navigating and block the performance beacon. Check both launch pages, the exact published JS, CSS and illustration against the local files, offline reload and a private example. Use the full entry URL as `PLAYWRIGHT_BASE_URL` for the hosted browser tests.
 
 For rollback, restore the previous verified website deployment if the site has not changed since the release. Otherwise isolate the router changes and stage the updated site again. Avoid reverting unrelated training site work.
 

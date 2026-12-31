@@ -1,6 +1,6 @@
 # 2026-07-09T03:04:01+00:00 - AI Task Router
 
-Last Updated: 2026-12-30T17:35:18-06:00
+Last Updated: 2026-12-30T18:10:35-06:00
 
 Describe a task, select the tools and plans you have, and set the privacy level. The OldSkoolAI router recommends a starting tool and mode, explains the first step, and gives you a prompt to copy. You can compare routes or save a plan in this browser. No sign-in is required.
 
@@ -110,15 +110,19 @@ npm run scan:web-rc
 
 After `npm run build`, run `node scripts/check-everyday-routes.mjs` for 240 mobile-size cases. Run `node scripts/check-router-preview.mjs` to simulate losing connectivity after the first visit. Both commands use a local preview and a fresh browser. No provider API or production account is needed.
 
-For the website, build with `VITE_JEV_ENABLED=false ./node_modules/.bin/vite build --base=/tools/ai-task-router/ --outDir tmp/website/tools/ai-task-router`. See [the deployment guide](docs/deployment-guide.md) for copying the release to the website, testing and rollback. The default root build is for local testing.
+For the website use `node scripts/website-release.mjs candidate` for local review and `node scripts/website-release.mjs release` for an approved clean source revision. The default root build is for local testing.
 
-### Optional TypeSafe Jev routing
+### OldSkoolAI release and Your AI Guide
+
+Use the [single-source build and revision check](docs/deployment-guide.md) and [initial rescue inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md). The [Guide contract](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) describes an isolated, mock-tested component and pure decision module. See the [cost model and limitations](docs/2026-12-30%20-%20Guide%20Evaluation.md). The older Jev demo below is separate and does not enforce course eligibility.
+
+### Historical Pages demo and optional local Jev checks
 
 Run `npm run dev:jev` with `TYPESAFE_API_KEY` supplied through the approved environment loader. The preview listens on loopback, forwards only the necessary environment to Vite and allows 100 checks per process. Without a key it demonstrates the local fallback. Use `npm run dev` for the fully local experience.
 
 Jev classifies the requested work, recency and citation requirements in one [System One request](https://docs.typesafe.ai/models). The browser still chooses the tool, checks permissions and builds prompts. No provider gets the tool inventory, selected sources or saved plans. The only task field sent is the description. The checkbox applies to a single public submission of at most 600 characters with no sources selected. Simple sensitive-text checks can miss private information. Use synthetic or public descriptions only. Advanced routing stays local.
 
-Before enabling this on a hosted site, obtain separate release approval and review vendor privacy, abuse limits and the project risk classification. Keep the browser build and the server switch off for an ordinary static release.
+These historical Pages steps do not apply to OldSkoolAI. Keep the previous origin unchanged for saved plans. Before enabling this on any other hosted site, obtain separate release approval and review vendor privacy, abuse limits and the project risk classification. Keep the browser build and the server switch off for an ordinary static release.
 
 1. In an approved Cloudflare Pages environment, bind D1 as `ROUTER_QUOTA` and initialise the daily counter with the SQL below. The app stores just a UTC day and a count. No task text or user identifiers go to D1.
 2. Keep `TYPESAFE_API_KEY` as a server secret. Set `JEV_ENABLED=true` only in the server environment. Do not use a Vite prefix for private settings.

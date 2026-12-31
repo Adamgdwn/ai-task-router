@@ -1,6 +1,11 @@
 # 2026-07-03T11:49:34-06:00 - Change Log
 
-Last Updated: 2026-12-30T17:37:48-06:00
+Last Updated: 2026-12-30T18:05:38-06:00
+
+## Local preview, December 30
+
+- Added a verified baseline and tooling for reproducible static builds and direct Git revision checks.
+- Added a separate five-action Guide card, typed request/response validation, local fallbacks, pure Jev decision functions and a mock-only test fixture. No website release or new provider use.
 
 ## OldSkoolAI website release
 

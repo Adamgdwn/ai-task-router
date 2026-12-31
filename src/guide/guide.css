@@ -1,0 +1,35 @@
+.aiGuide {
+  box-sizing: border-box;
+  width: min(100%, 39rem);
+  padding: clamp(1rem, 4vw, 1.75rem);
+  color: #0f1720;
+  background: #fff;
+  border: 1px solid #d5dee4;
+  border-radius: 1.25rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.aiGuide h2 { margin: 0 0 1rem; font: 500 1.9rem/1.2 Georgia, serif; }
+.aiGuide form, .aiGuide label { display: grid; gap: .65rem; min-width: 0; }
+.aiGuide label { font-weight: 600; }
+.aiGuide :is(select, textarea, button) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #879aaa;
+  border-radius: .65rem;
+  font: inherit;
+  padding: .65rem;
+}
+.aiGuide textarea { resize: vertical; font-weight: 400; }
+.aiGuide button { background: #075f78; border-color: #075f78; color: white; cursor: pointer; font-weight: 650; }
+.aiGuide :focus-visible { outline: 3px solid #0b82a6; outline-offset: 3px; }
+.aiGuide .guideConsent { grid-template-columns: auto 1fr; align-items: start; font-weight: 400; }
+.aiGuide input[type=checkbox] { width: 1.25rem; height: 1.25rem; accent-color: #075f78; }
+.aiGuide p { margin: 0; color: #4a5865; }
+.aiGuide .guideHint { display: grid; gap: .6rem; padding: 1rem; background: #e6f4fb; border-radius: .8rem; }
+.aiGuide .guideHint p { color: #0f1720; }
+.aiGuide a { display: inline-block; margin-top: .65rem; color: #075f78; text-decoration: underline; }

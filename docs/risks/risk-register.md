@@ -1,6 +1,6 @@
 # Risk Register
 
-Last Updated: 2026-12-30T07:26:13-06:00
+Last Updated: 2026-12-30T18:07:59-06:00
 Status: active
 Owner: Project Owner
 
@@ -27,3 +27,5 @@ The owner-selected low / level 1 baseline is unchanged for the local app. A host
 | R-009 | Names, modes and API estimates drift. | High | Medium | Review every 90 days and after provider changes. The December review supersedes the old Sonnet promotion. Review again by 2027-03-30. See the model registry and methodology. | Project Owner | Open |
 | R-010 | Impact figures could be read as a bill, a measurement, or a guarantee rather than an estimate. Dollar figures are API-equivalent per-token estimates against reviewed public list prices; energy figures are order-of-magnitude estimates from public inference anchors with a nonzero floor for manual and local work. Both age with the same catalog as R-009. | Medium | Medium | One vocabulary is fixed across app and docs: "if you were paying per token" for the API-equivalent figure, "added to your bill" for what a metered account is charged, and no use of "saved", "savings", or "avoided" for money. Every figure carries its basis and caveats on screen; `docs/2026-07-05-impact-estimator-methodology.md` is the source of truth. Anchors live once, in `modeEstimateProfile`, and a new anchor needs a cited source rather than an invented value. Known open gap: the Gemini benchmark understatement. | Project Owner | Open |
 | R-011 | A visitor could mislabel private text as public, submit misleading instructions or consume the shared quota. | Medium | High | Disabled by default. Per-task consent and length and content checks on both sides, no sources, fixed schema, server-only key, daily aggregate limit, no automatic retries, local fallback. Screening can miss sensitive text. Same-origin checks are not authentication. | Project Owner | Open before hosted activation |
+| R-012 | A future website branch omits or overwrites generated files. | Medium | High | Website main and Finance contain the verified baseline. The standalone revision guard must be run for every candidate. | Website and workspace owners | Partially mitigated. Required CI gate pending. |
+| R-013 | A paid preview sends private content, assists assessments or spends after revocation. | Medium | High | Keep disabled, minimize inputs, verify active access per request, exclude assessed work, enforce caps and test outage behavior. | Website and Router owners | Open until an approved end-to-end pilot. |

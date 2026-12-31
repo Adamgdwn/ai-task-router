@@ -1,8 +1,8 @@
 # 2026-07-03T11:51:11-06:00 - Carry-Forward Flags
 
-Last Updated: 2026-12-30T17:35:18-06:00
+Last Updated: 2026-12-30T19:31:07-06:00
 Status: open
-Status Updated: 2026-12-30T17:35:18-06:00
+Status Updated: 2026-12-30T19:31:07-06:00
 
 Use this file to record anything that must survive a context reset:
 blockers, unresolved decisions, open risks, next-chunk prerequisites.
@@ -12,7 +12,8 @@ the coding agent will surface them before suggesting /compact.
 
 | Flag | Added | Owner | Status | Notes |
 |---|---|---|---|---|
-| Source sync after publication | 2026-12-30T17:35:18-06:00 | Project Owner | Open | Live via the OldSkoolAI website. Commit and push both repositories when requested. An unrelated site release from GitHub could otherwise replace the router. Preserve the old Pages address for saved choices. |
+| Source sync after publication | 2026-12-30T19:31:07-06:00 | Router maintainer | Approved | Free release source in `231cdb0`. Guide and release tooling follow separately in the existing repository. No migration decision yet. |
+| Paid Guide preview | 2026-12-30T19:31:07-06:00 | Website and Router maintainers | Paid production use approved, integration pending | See [the contract](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md). The website team owns activation after access checks, disclosure, limits and end-to-end validation. Do not switch the legacy public demo on. |
 | Public hub privacy wording | 2026-12-30T07:26:13-06:00 | Project Owner | Only if Jev is enabled | The hub correctly describes a browser tool. Before offering an optional external check on the hosted app, explain the per-task disclosure to TypeSafe on the hub and review the privacy notice. |
 | July chart changes | 2026-12-30T17:35:18-06:00 | Technical Lead | Published | Included in the December website bundle. |
 | July planning grammar | 2026-12-30T17:35:18-06:00 | Technical Lead | Published | Included in the December website bundle. |

@@ -1,6 +1,6 @@
 # 2026-07-03T11:49:34-06:00 - Architecture Overview
 
-Last Updated: 2026-12-30T07:22:25-06:00
+Last Updated: 2026-12-30T18:05:38-06:00
 
 Document status: draft baseline
 
@@ -11,6 +11,10 @@ AI Task Router is a local-first React/TypeScript web app.
 Its core responsibility is to recommend the right AI helper, model tier, mode, or manual step for each stage of a user-entered task while respecting tool availability, source permissions, sensitivity, privacy posture, cost preference, energy preference, and quality needs.
 
 The browser runs the recommendation engine. It cannot execute a route, change external records, connect user accounts or inspect files. The optional same-origin classifier handles only a public description with per-request consent. The server key stays out of the browser bundle.
+
+## Website and Guide boundary
+
+The static website build is generated from this checkout. A separate preview package exposes a React card and server-side decision functions. No auth, payment or endpoint implementation is shared. Course ownership and lesson availability are verified by OldSkoolAI, while tool plans, accepted levels of reasoning and route generation remain local. Only a reviewed public example can be submitted with per-check consent. The [v1 contract](2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) and [release procedure](deployment-guide.md) define these separate artifacts.
 
 ## Components
 

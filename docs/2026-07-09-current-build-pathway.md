@@ -1,15 +1,15 @@
 # 2026-07-09T03:04:01+00:00 - Current Build Pathway
 
 Document ID: PATH-ENG-002
-Version: 1.24.0
+Version: 1.26.0
 Status: active
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
 Last Reviewed: 2026-12-30
 Next Review: During the next substantial build session
-Last Updated: 2026-12-30T17:37:48-06:00
-Status Updated: 2026-12-30T17:37:48-06:00
+Last Updated: 2026-12-30T19:31:07-06:00
+Status Updated: 2026-12-30T19:31:07-06:00
 
 ## Purpose
 
@@ -38,7 +38,7 @@ Use this file for current chunks, validation notes, and handoff. Superseded path
 | Owner routing feedback | task complete | Cost chart points now expose hover/focus values; routing detail shows explicit decisions, reasons, checks, and upgrade triggers; complex build requests split build-stage detail into concrete build items instead of collapsing into prompting only. Average-person routing probes now keep ordinary phrases like "build an itinerary" out of software-build routing unless the task asks for an app, tool, code, automation, workflow, or build slice. Best Options now shows stage paths without a hidden disclosure, lets the user choose which route to accept, and counts Accepted or Edited saved routes in local impact. Legacy Deferred or Rejected saves are explicitly excluded and link directly to Past Choices for review. |
 | Compact active pathway extraction | task complete | The active pathway is now this compact file; the long `2026-07-03` pathway is archive-only. |
 | Retired pathway de-reference | task complete | No active docs, required-doc lists, or governance checks reference the retired pathway filename. |
-| Active chunk | 15, published and verified | The website serves the browser-only router. Both repositories still have local changes awaiting an explicit Git request. |
+| Active chunk | 16, source synchronization | Website release preserved. Paid Jev approved for qualifying learners. Website integration, access tests and a required CI check remain outstanding. |
 
 ## Product Boundary
 
@@ -102,6 +102,7 @@ Keep each chunk small enough to finish, validate, commit, and hand off without l
 | 13 | OldSkoolAI quick routing and optional Jev | integration complete locally | Integration complete | A first-time visitor can choose tools, compare a route and copy a starter without saving. Public classification is optional. |
 | 14 | Guided AI Labs colours and everyday routing | complete | Verified public release | Original computer illustration retained. Publication moved to Chunk 15 after Pages returned 10000. |
 | 15 | OldSkoolAI website | complete | Verified public release | Website and campaign links, scoped installation, analytics exclusion and live browser tests. |
+| 16 | Release protection and Guide preview | local checks complete | Task complete | Verify website artifacts and both Git revisions, deliver mock-only learner assistance and contract. |
 
 ## Plan Chunks
 
@@ -438,7 +439,17 @@ The [hub](https://oldskoolai.com/ai-task-router) and [campaign](https://oldskool
 
 The first staged build omitted a folder because a root directory exclusion matched nested application code. Fixed the filter before promotion. Two initial production checks caught an injected performance beacon. The website now sends `Cache-Control: public, no-transform, max-age=0, must-revalidate` only on the router entry. A fresh browser made no beacon requests. The final HTML and assets matched local files.
 
-Production deployment uses the site working tree based on `d6e20d9` and the router working tree based on `aab5e24`. The previous website release is recorded in the hosting dashboard. Neither GitHub branch contains the new work.
+The initial production deployment used the site working tree based on `d6e20d9` and the router working tree based on `aab5e24`. The previous website release is recorded in the hosting dashboard. At that point neither GitHub branch contained the new work. See Chunk 16 for subsequent website synchronization.
+
+### Chunk 16 - Release protection and Guide preview
+
+Status: task complete locally
+Status Updated: 2026-12-30T18:07:59-06:00
+Owner: Router maintainer
+
+The website and Finance branch contain all 23 verified website files. The [scope and recovery inventory](2026-12-30%20-%20Router%20Release%20Protection.md) supersedes the initial synchronization warning. Authorized activity in the Router session was limited to local work and read-only checks of the website. The [Guide contract](2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) and [evaluation](2026-12-30%20-%20Guide%20Evaluation.md) define the proposed boundaries. The free deployment remains independent of the mock-tested module.
+
+The subsequent synchronization authorization covers the 101 scoped paths. The unrelated portfolio status file stays outside Git. The public repository is the current location. A future move into the website repository is under discussion.
 
 ## Validation Log
 
@@ -603,6 +614,9 @@ Production deployment uses the site working tree based on `d6e20d9` and the rout
 | 2026-12-30T07:49:39-06:00 | Pages direct upload | blocked | Error 10000 before upload. No deployment URL issued. See [turnover](2026-07-09-cloudflare-deploy-turnover.md). |
 | 2026-12-30T17:37:48-06:00 | Website tests, typecheck, lint and production build | pass | 559 tests passed, including shell completeness and the page response rule. |
 | 2026-12-30T17:37:48-06:00 | Public OldSkoolAI smoke and Playwright | pass | Both launch pages, published files, offline reload, restricted work and saved preferences. All 13 tests passed. Chromium at 320 px, Firefox at 1280 px and WebKit at 390 px passed. |
+| 2026-12-30T18:07:59-06:00 | Scoped release capture and revision gate | pass | Verified 17 live static files, old URL, hub, campaign, both committed website branches and all 23 website file digests. Rechecked 17 public files and offline use after the first Git deployment. An old revision and dirty release attempt correctly failed. |
+| 2026-12-30T18:07:59-06:00 | Router checks | pass | 304 unit tests, 9 script tests, 13 Chromium workflows and 240 everyday cases. Bundle and release scans passed. The Vite size advisory remains within the agreed budget. |
+| 2026-12-30T18:07:59-06:00 | Guide preview | mock only | Five actions and nine fictional job families. Chromium 320, Firefox 1280 and WebKit 390. Verified interrupted requests, free-tool handoff, no online fallback, strict module imports and offline behavior. No production access, entitlement or provider tests. |
 
 ## Completed Chunk - Compact Active Pathway Extraction
 
@@ -665,7 +679,7 @@ The active pathway now includes a chunk queue and six plan chunks with objective
 
 ## Next Handoff
 
-2026-12-30T17:37:48-06:00 — The [router](https://oldskoolai.com/tools/ai-task-router/index.html) is verified live. Preserve the uncommitted changes in both repositories until Adam requests a scoped commit and push. Do this before another release from GitHub to avoid replacing the website copy. Use [the deployment guide](deployment-guide.md) for future releases. Jev activation remains separate.
+2026-12-30T19:31:07-06:00 — The free release `231cdb0` corresponds to the verified website files in `8d606a5` and `003c2ef`. Adam approved pushing the scoped changes to the existing Router repository and enabling Jev for eligible paid learners. See the [handover](2026-12-30%20-%20Router%20Coordination.md) for the remaining host requirements. The free build still has no provider dependency. No repository migration was requested.
 
 ### Earlier July handoff, historical only
 
