@@ -33,6 +33,7 @@ try {
         const body = request.postDataJSON();
         posts.push(body);
         if (status === 202) await new Promise(resolve => { release = resolve; });
+        if (samples[body.kind] === "unclear") return route.fulfill({ json: { version: 1, kind: body.kind, status: "unclear" } });
         if (status !== 200) return route.fulfill({ status, headers: { "Retry-After": "120" }, json: { version: 1, error: "limit" } });
         return route.fulfill({ json: {
           version: 1, kind: body.kind, status: "ok", label: samples[body.kind],
@@ -52,14 +53,16 @@ try {
       await go();
       await field.fill("Plan a fictional garden fair.");
       assert.equal(await consent.count(), 0);
-      await click("Show a local tip");
+      await click("Show a general tip");
       await hint.waitFor();
+      await hint.getByText(/Nothing was sent/).waitFor();
       assert.equal(posts.length, 0);
       await click("Grant fixture");
       assert.equal(await field.inputValue(), "");
       const nextLesson = page.getByRole("link", { name: /What should I do next/ });
       assert.equal(await nextLesson.getAttribute("href"), "/learn/work/marketing/reviewing-outputs");
       assert.equal(await menu.locator("option").count(), 4);
+      await page.getByRole("textbox", { name: "What do you need to make?", exact: true }).waitFor();
       assert.equal(await field.getAttribute("maxlength"), "600");
       await menu.selectOption("prompt");
       assert.equal(await field.getAttribute("maxlength"), "1200");
@@ -79,37 +82,76 @@ try {
       assert.equal(await consent.isChecked(), false);
       assert.equal(posts.length, 0);
       await field.fill("Write about a fictional fair.");
+      for (const fragment of ["40 days", "course", "whether you got an answer", "scrambled one-time key", "13 months", "outside Canada"]) {
+        assert((await page.locator(".guideNotice").innerText()).includes(fragment));
+      }
+      await page.getByRole("checkbox", { name: /TypeSafe, an outside AI service, for this one check/ }).waitFor();
+      await click("Show a general tip");
+      await hint.getByText(/Nothing was sent/).waitFor();
+      assert.equal(posts.length, 0);
       await consent.check();
       await field.fill("Write about a fictional garden.");
       assert.equal(await consent.isChecked(), false);
       await consent.check();
-      await click("Check with Jev");
+      await click("Check it");
       await hint.getByText(/Who will read/).waitFor();
+      assert.equal(await hint.locator("strong").innerText(), "Reader");
+      await click("Edit my prompt");
+      assert(await field.evaluate(el => el === document.activeElement));
+      assert.equal(await field.inputValue(), "Write about a fictional garden.");
       assert.equal(await consent.isChecked(), false);
       assert.deepEqual(posts[0], { version: 1, kind: "prompt", description: "Write about a fictional garden.", consent: true,
         context: { track: "work-marketing", lesson: "first-prompts" }, sensitivity: "public" });
       await field.fill(longer);
       await consent.check();
-      await click("Check with Jev");
+      await click("Check it");
       await hint.getByText(/Who will read/).waitFor();
       assert.equal(posts[1].description, longer.trim());
       await field.fill("Write about a fictional garden.");
       for (const [key, pattern] of [["safety", /permission/], ["stuck", /worked example/]]) {
         await menu.selectOption(key);
+        await page.getByRole("textbox", { name: key === "safety" ? "What are you about to do?" : "What are you stuck on?", exact: true }).waitFor();
         await consent.check();
-        await click("Check with Jev");
+        await click("Check it");
         await hint.getByText(pattern).waitFor();
         if (key === "safety") await page.getByText(/never grants permission/).waitFor();
         else assert((await hint.locator("a").getAttribute("href")) === "/learn/work/marketing/what-ai-can-do");
         await noOverflow();
       }
+      await consent.check();
+      await click("Lesson fixture");
+      assert.equal(await menu.inputValue(), "prompt");
+      await page.getByRole("textbox", { name: "Your practice prompt", exact: true }).waitFor();
+      assert.equal(await field.inputValue(), "");
+      assert.equal(await consent.count(), 0);
+      assert.equal(posts.length, 4);
+      await menu.selectOption("stuck");
+      await field.fill("I need help to answer the vacation questions.");
+      await consent.check();
+      await click("Check it");
+      await hint.getByText(/Compare the two poster titles/).waitFor();
+      assert(!/worked example/.test(await hint.innerText()));
+      assert.equal(await hint.locator("a").count(), 1);
+      assert(!JSON.stringify(posts).includes("poster titles"));
+      assert(!await page.evaluate(() => [localStorage, sessionStorage].some(s => JSON.stringify(s).includes("vacation questions"))));
+      await noOverflow();
+      for (const [label, expected] of [["first_step", /first action/], ["unclear", /general tip/]]) {
+        samples.stuck = label;
+        await consent.check();
+        await click("Check it");
+        await hint.getByText(expected).waitFor();
+        assert.equal(await hint.locator("a").count(), label === "unclear" ? 0 : 1);
+      }
+      samples.stuck = "example";
+      await click("Lesson fixture");
+      assert.equal(await menu.inputValue(), "choose");
       assert.equal(await page.getByRole("link", { name: "Back to your lesson" }).getAttribute("href"), "/learn/work/marketing/first-prompts");
       await click("Untrusted link fixture");
       assert.equal(await page.locator(".aiGuide a").count(), 0);
       await field.fill("Tell me how to start.");
       await menu.selectOption("stuck");
       await consent.check();
-      await click("Check with Jev");
+      await click("Check it");
       await hint.waitFor();
       assert.equal(await page.locator(".aiGuide a").count(), 0);
       await field.fill("My confidential salary report");
@@ -121,10 +163,10 @@ try {
       assert.equal(await field.count(), 0);
       await click("Grant fixture");
       await field.fill("Plan a fictional festival.");
-      for (const [code, message] of [[403, /current course access/], [429, /2 min/], [503, /local step/]]) {
+      for (const [code, message] of [[401, /current course access/], [403, /current course access/], [429, /2 min/], [503, /general tip/]]) {
         status = code;
         await consent.check();
-        await click("Check with Jev");
+        await click("Check it");
         await hint.getByText(message).waitFor();
         await noOverflow();
       }
@@ -132,14 +174,14 @@ try {
       await page.context().setOffline(true);
       await page.waitForFunction(() => !navigator.onLine);
       await consent.check();
-      await click("Check with Jev");
+      await click("Check it");
       await hint.getByText(/offline/).waitFor();
       assert.equal(posts.length, beforeOffline);
       await page.context().setOffline(false);
       await page.waitForFunction(() => navigator.onLine);
       status = 202;
       await consent.check();
-      await click("Check with Jev");
+      await click("Check it");
       await page.getByText("Checking…").waitFor();
       for(let i = 0; !release && i < 25; i++) await page.waitForTimeout(40);
       assert(release);
@@ -164,7 +206,7 @@ try {
       await click("Grant fixture");
       await field.fill("Organize my first fictional garden fair.");
       await consent.check();
-      await click("Check with Jev");
+      await click("Check it");
       await hint.getByText(/dependencies/).waitFor();
       await click("Match my tools locally");
       await page.getByRole("heading", { name: "Start with ChatGPT" }).waitFor();

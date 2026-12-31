@@ -1,4 +1,5 @@
 import { promptPackageSchema } from "../schemas";
+import { promptPartsList } from "./promptParts";
 import type { PromptPackage, PromptStep, RouteOption, RouteStep, SourcePermission, TaskIntake, WorkRole } from "../types";
 import type { HardGateResult } from "../routing/hardGates";
 import {
@@ -320,7 +321,7 @@ function promptTextForStep(input: {
     "First build a master prompt before creating the final output:",
     "- Restate the goal and the finished deliverable.",
     `- Explicitly carry forward these requested pieces: ${requestedDeliverableSummary(task)}.`,
-    "- Name the allowed inputs, constraints, output format, review checks, and stop conditions.",
+    `- Cover the relevant parts (${promptPartsList}). Give review checks and stop conditions separately.`,
     "- Include the minimum helper/model needed for execution and the trigger for upgrading to stronger help.",
     "Then use that master prompt to create the first usable result:",
     taskHasBuildIntent(task)
@@ -399,6 +400,7 @@ function promptTextForWorkRole(input: {
         `Carry forward every requested piece: ${deliverableText}.`,
         `Use only these source IDs in the later execution pass: ${sourceRefs}.`,
         "The master prompt must use four sections only: Plan, Do, Check, Act.",
+        `Within them, cover the relevant prompt parts (${promptPartsList}).`,
         "The master prompt must name the specific execution model or mode, privacy limits, acceptance checks, first usable slice, deferred work, savings note, and upgrade trigger.",
         "Return the master prompt only, plus a short note explaining why the chosen execution mode is adequate.",
         `Expected output: ${expectedOutput}`,

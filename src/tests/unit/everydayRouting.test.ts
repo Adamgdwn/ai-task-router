@@ -26,6 +26,26 @@ describe("everyday language in quick routing", () => {
     ["Give me a prompt to design a study guide.", "prompt"],
     ["Which Excel formula calculates the average?", "analysis"],
     ["Show the monthly trends on a chart.", "analysis"],
+    ["Sum up the three biggest variances in a fictional budget.", "synthesis"],
+    ["Which of these carriers delivered more orders on time?", "analysis"],
+    ["Give me feedback on a draft evacuation notice.", "review"],
+    ["Pull the main themes from the staff feedback.", "synthesis"],
+    ["We need a pitch deck for the sales meeting.", "slides"],
+    ["I need a reusable prompt to draft catalogue text.", "prompt"],
+    ["Put the rollout tasks in order of priority.", "planning"],
+    ["Fix the web form that drops the shipping date.", "coding"],
+    ["Set up a spreadsheet for board motions.", "table"],
+    ["Find recent studies on delivery times and give me the sources.", "research"],
+    ["Which proposal offers the best value for the board?", "analysis"],
+    ["Boil the notes down to one paragraph.", "synthesis"],
+    ["Rewrite the web page copy about the summer sale.", "writing"],
+    ["Fix the web page copy to sound friendlier.", "writing"],
+    ["Write a product description for a deck of cards.", "writing"],
+    ["Write a welcome message for a new employee.", "writing"],
+    ["Give me feedback on my presentation about grid storage.", "review"],
+    ["Write an email asking which option needs more information.", "writing"],
+    ["Prepare a short report on the history of web forms.", "writing"],
+    ["Turn the session outline into rows for speakers and venues.", "table"],
   ])("recognises %s", (text, intent) => {
     expect(localClassification(text).intent).toBe(intent);
   });
@@ -37,5 +57,10 @@ describe("everyday language in quick routing", () => {
     const text = "Compare the latest prices in this document. " + instruction;
     expect(suppliedOnly(text)).toBe(true);
     expect(localClassification(text)).toMatchObject({ current: false, citations: false });
+  });
+
+  it("keeps the new research phrases within a supplied-material restriction", () => {
+    const request = "Summarise recent studies on school lunches. Use only the notes I supply.";
+    expect(localClassification(request)).toEqual({ intent: "synthesis", current: false, citations: false });
   });
 });

@@ -12,7 +12,7 @@ import { inventory } from './website-release.mjs';
 assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--release'),
   'Use node scripts/build-guide-kit.mjs [--release]');
 const release = process.argv[2] === '--release';
-const version = release ? '1.0.0' : '1.0.0-preview.1';
+const version = release ? '1.1.0' : '1.1.0-preview.1';
 const root = resolve('build', 'guide');
 mkdirSync(root, { recursive: true });
 const entries = { policy: 'server/guideDecisions.ts', client: 'src/guide/YourAiGuide.tsx' };
@@ -89,6 +89,8 @@ assert(!policy.guideRequest.safeParse({ ...request, consent: false }).success);
 assert(!policy.guideRequest.safeParse({ ...request, kind: 'next' }).success);
 assert(!policy.guideRequest.safeParse({ ...request, description: 'Give me the answer to step three.' }).success);
 assert(!policy.guideRequest.safeParse({ ...request, description: 'Contact me at 555-0101.' }).success);
+assert(policy.guideRequest.safeParse({ ...request, description: "I need help to answer the vacation questions." }).success);
+assert(!policy.guideRequest.safeParse({ ...request, description: "I need help to answer the graded questions." }).success);
 const long = { ...request, description: 'Create a fictional employee welcome notice. '.repeat(20) };
 assert.deepEqual(Object.keys(policy.guideModelInput(long).questions), ['label']);
 assert(!policy.guideRequest.safeParse({ ...long, kind: 'choose' }).success);
@@ -99,6 +101,7 @@ writeFileSync(smoke, [
   'import { YourAiGuide, type GuideProps } from "@oldskoolai/guide/client";',
   'const props: GuideProps = { access: "standard", nextLesson: { path: "/learn/work/marketing/first-prompts", title: "First prompts" } };',
   'const card = YourAiGuide(props);',
+  'const lesson: GuideProps = { access: "available", initialKind: "prompt", hintFor: ({ label }) => label === "example" ? "Check the example." : undefined };',
   'const result = interpretGuide(guideRequest.parse({}).kind, {});',
   'const input = guideModelInput({});',
 ].join('\n'));

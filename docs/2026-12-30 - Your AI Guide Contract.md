@@ -1,12 +1,12 @@
 # Your AI Guide integration contract
 
-Last Updated: 2026-12-30T21:49:24-06:00
+Last Updated: 2026-12-31T13:29:22-06:00
 Status: active
 Owner: Router maintainer and OldSkoolAI website maintainer
 
 ## Scope and ownership
 
-First stable package contract, v1.0.0. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the two release windows. Keep the public static Router independent and available offline.
+Package 1.1.0 keeps the version 1 endpoint, request fields, labels and response schema. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the two release windows. Keep the public static Router independent and available offline.
 
 The old optional demo in `src/ui/state/quickRoute.ts` uses `credentials: "omit"` and `/api/classify`. Its optional Pages function enforces a different quota and has no course check. Do not mount that function on OldSkoolAI or enable either legacy flag. The website receives a reviewed version of the pure question and parser code, not a second endpoint. Use the separate v1 client for the authenticated experience.
 
@@ -18,6 +18,23 @@ Run `npm ci` from a clean checkout of the approved Router revision, then `node s
 - Client import `@oldskoolai/guide/client` exports `YourAiGuide` and `GuideProps`. Import `@oldskoolai/guide/guide.css` once. Mount from a client wrapper. Pass `access="standard"`, `"available"` or `"assessment"` from the website, a verified context and a known internal `returnPath`. Use `localOnly` when external processing is barred. Supply `resourceFor` to resolve only a server-approved resource from an allowed label and `onChoose` for an explicit handoff. Do not pass text through a URL, navigation log or analytics. Keep the website switch off until the host checks and privacy review pass.
 - In the standalone repository `src/guide/RouterGuide.tsx` adapts the choice to the existing local Router controller without populating it with saved work. The exercise shell under `src/tests/guide` is test-only. Its access toggles are fictional. The live free bundle imports neither component.
 - For mock-only evaluation, `node scripts/check-guide-preview.mjs` starts and stops a loopback test server and intercepts all Guide requests. Set `GUIDE_WEBKIT` to an available Playwright WebKit executable to add that engine. Never attach a production credential to the fixture.
+
+### Lesson-specific help in package 1.1.0
+
+Both new props are optional. The host selects a starting kind through `initialKind`. A missing or invalid value opens `choose`. Prefer `prompt` for drafting, `safety` for a sharing decision and `stuck` when the learner opens a hint. The learner can still switch. A changed host default, lesson, access, return path or local-only setting resets the form and cancels pending work. Editing the text or switching the menu clears consent and the previous answer. Never prefill text.
+
+The host can pass `hintFor` in the client wrapper. It receives only a validated `stuck` decision. Resolve the label against approved material for this lesson. The string replaces the general sentence. Empty or missing text uses the built-in tip. The existing `resourceFor` link works independently. Omit it if it would repeat the same hint. A refusal, uncertain answer or general tip never selects a lesson hint.
+
+```tsx
+<YourAiGuide
+  access="available"
+  context={{ track, lesson }}
+  initialKind="prompt"
+  hintFor={({ label }) => hints?.[label]}
+/>
+```
+
+Keep the six machine labels. Learners see Job or Why for `goal`, Reader for `audience`, Role, Background or Facts for `context`, Shape for `format` and Limits for `constraints`. The `verification` label points to a separate check after the answer. A label suggests one area to consider. It cannot diagnose which of several parts is missing.
 
 ### Lesson navigation
 
@@ -38,7 +55,7 @@ The signed-in website passes display eligibility and a permitted lesson referenc
 | Board purchase | Yes for Board. It does not grant workplace content. |
 | Revoked or refunded | Deny against that grant immediately, including old sessions. Preserve any separate valid grants within their scope. |
 
-Use `getCurrentUser()` and existing course checks including `hasTrackAccess` for known track IDs. Verify lesson membership in the server catalog, including Board and legacy rights. A free preview, a checkout redirect or a selected track does not prove paid access. Without lesson context require at least one verified qualifying grant and return general guidance only. Deny unknown IDs, invalid combinations, assessment contexts and inaccessible tracks, including other tracks owned by a different person. Recheck revocation and refund handling, including assigned seats and old metadata, on the integrated host. Fail closed if eligibility cannot be established.
+Use `getCurrentUser()` and existing course checks including `hasTrackAccess` for known track IDs. Verify lesson membership in the server catalog, including Board and legacy rights. A free preview, a checkout redirect or a selected track does not prove paid access. Without lesson context require at least one verified qualifying grant and return general guidance only. Deny unknown IDs, invalid combinations, independently known assessed-only resources and inaccessible tracks, including other tracks owned by a different person. Recheck revocation and refund handling, including assigned seats and old metadata, on the integrated host. Fail closed if eligibility cannot be established.
 
 ## One explicit request
 
@@ -57,9 +74,9 @@ The site validates `guideRequest` and applies the same exclusions as the browser
 
 ### Privacy rule approved by Adam on December 30
 
-Only send a public example after the learner reviews it and opts in for this click. Everyday terms such as employee, hire, salary, bank, phone, address or medical can describe a harmless task. Keep suspected contact information, identifiers, private records, pay or health details, credentials and consequential decisions local. Block requests to perform assessed work on the device and at the server boundary. The screen normalizes text for checks, never for disclosure. It can miss details and can reject safe examples. Host enforcement must exclude assessed activities, including “Check what comes back”, independently of wording. Never rely on a client flag to authorize the activity.
+Only send a public example after the learner reviews it and opts in for this click. Everyday terms such as employee, hire, salary, bank, phone, address or medical can describe a harmless task. Keep suspected contact information, identifiers, private records, pay or health details, credentials and consequential decisions local. Block requests to perform assessed work on the device and at the server boundary. The screen normalizes text for checks, never for disclosure. It can miss details and can reject safe examples. On December 31 Adam agreed that the website omits the form at assessed steps, including “Check what comes back”. The endpoint receives no trusted step state. A course and lesson alone cannot identify the active step. Never trust a client claim about it. Both the browser and server reject detected requests for assessment answers. Even when screening misses a request, the response is limited to a fixed label and, for tool choice, two booleans. It cannot supply a written solution. Review authored hints for answer leakage. The host may also deny lessons without approved hints. This is a separate course rule, not proof of the current step.
 
-Keep the text and response out of persistent browser storage, request capture, error output and analytics. The host discloses 40 days of limited usage records including learner ID, time, kind and cost. TypeSafe may retain submitted text and may process it outside Canada. Confirm actual retention and deletion on the website before rollout. The Guide does not automatically save a plan. Separate explicit local saves in the free Router remain available.
+Keep the text and response out of persistent browser storage, request capture, error output and analytics. The host discloses about 40 days of usage records covering account ID, time, kind, course, outcome (whether answered), cost and a hashed one-time key for duplicate prevention. Daily totals without account IDs last 13 months. Neither record includes the text, the returned label or the rendered hint. TypeSafe may retain submitted text and may process it outside Canada. Confirm actual retention and deletion on the website before rollout. The Guide does not automatically save a plan. Separate explicit local saves in the free Router remain available.
 
 ## Example exchange with fictional data
 
@@ -108,7 +125,7 @@ Errors contain only `version` and `error`. For example HTTP 429 with header `Ret
 |---|---|---|
 | 400, 413, 415, 422 | invalid | Malformed, oversize, wrong type, wrong version or blocked input. No provider request. |
 | 401 | session | No verified session. Show free route, allow normal sign-in on the website. |
-| 403 | forbidden | No valid grant, unsafe origin, assessment or scope mismatch. Never use the old unguarded endpoint. |
+| 403 | forbidden | No valid grant, unsafe origin or scope mismatch. Never use the old unguarded endpoint. |
 | 409 | duplicate | One in-flight check per user. Reject repeated key or concurrent submission without another charge. |
 | 429 | limit | Per-user or global cap. Give Retry-After and local guidance. |
 | 502, 503, 504 | unavailable | Provider failure, disabled feature, budget store unavailable or timeout. Use local fallback. |
@@ -117,11 +134,12 @@ Server times out by 3.5 seconds for the provider. Browser stops at 4.5 seconds. 
 
 ## Integration tests that Claude must run
 
-1. Exercise each row of the grant table with real session verification in a non-production test environment and fake provider. Test valid, expired, revoked, refunded, pending claim, cross-track, nonexistent lesson, preview and assessed contexts. Check provider call counts, including a stale open tab after revocation.
+1. Exercise each row of the grant table with real session verification in a non-production test environment and fake provider. Test valid, expired, revoked, refunded, pending claim, cross-track, nonexistent lesson, preview and known denied contexts. Verify there is no form at assessed steps, and direct answer requests fail the shared server validator without a reservation. Check provider call counts, including a stale open tab after revocation.
 2. Reject absent/false consent, unexpected keys, forged identity or authorization flags, unsafe origin, large and chunked bodies, private data and attachment attempts. Verify no sensitive body in logs, URLs or telemetry. Check real session cookies never reach TypeSafe.
 3. Race two tabs on the last credit and repeat a key. Check per-day reset, global stop, provider 429, timeout, malformed output, no automatic retry and zero charge on preflight rejection.
 4. On a staging site use mock responses for four remote kinds plus site-only progression, uncertainty, fallback, offline use and interrupted navigation. Test keyboard, mobile wrapping, screen-reader status, return-to-course links and no assessment answers. Re-run the free website baseline independently. The Router tests do not prove website enforcement.
 5. Confirm the 862-character lesson example fits in prompt mode. Cover both limits and one character over. Verify that a submitted next-lesson request is refused before charging. Test the free app fragment with a real lesson and hostile destinations.
-6. For the fictional evaluation, remove the old runner’s read of `raw.answers.fits.noul` and the redundant “without fits” comparison. Preserve both case sets, pass marks and the separate count of local blocks. Verify that direct requests for assessed answers incur no calls.
+6. Keep the fictional evaluation sets, pass marks and separate count of local blocks. Compare with the free classifier at the same revision. Report ties. Do not assert an improvement from label agreement alone.
+7. Check that the initial kind and approved hint belong to the active lesson. Exercise a blank hint, an unavailable check, a late reply after a lesson change and an inaccessible resource. Verify per-click disclosure, consent reset, prompt editing and no stored text. Maintain an independently working free Router.
 
 See [the Guide evaluation and rollout notes](2026-12-30%20-%20Guide%20Evaluation.md). Relevant references include [Supabase getUser](https://supabase.com/docs/reference/javascript/auth-getuser), [OWASP authorization checks](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), and TypeSafe's [Choice](https://docs.typesafe.ai/primitives/choice), [Noul](https://docs.typesafe.ai/primitives/noul) and [confidence](https://docs.typesafe.ai/confidence) guidance.

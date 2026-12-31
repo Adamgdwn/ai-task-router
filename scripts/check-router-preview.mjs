@@ -47,6 +47,16 @@ try {
   await choose("Find my best match");
   await page.getByRole("heading", { name: "Start with ChatGPT" }).waitFor();
   await page.getByText(/Matched in your browser/).waitFor();
+  await page.getByText(/whole route at pay-per-use rates/).waitFor();
+  const tips = page.locator(".promptTips");
+  const prompt = await page.locator(".starterPrompt").innerText();
+  assert.equal(await tips.getAttribute("open"), null);
+  await tips.locator("summary").click();
+  assert.deepEqual(await tips.locator("dt").allTextContents(),
+    ["Role", "Background", "Job", "Why", "Reader", "Facts", "Limits", "Shape"]);
+  assert.equal(await page.locator(".starterPrompt").innerText(), prompt);
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth + 1));
   assert.equal(requests.length, withJev ? 1 : 0);
   assert.deepEqual(errors, []);
   console.log("PASS: first-visit offline reload and complete local recommendation.");

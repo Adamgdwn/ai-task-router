@@ -16,6 +16,7 @@ function GuideFixture() {
   const [access, setAccess] = useState<"available" | "standard" | "assessment">("standard");
   const [returned, setReturned] = useState(false);
   const [unsafe, setUnsafe] = useState(false);
+  const [lesson, setLesson] = useState(false);
   useEffect(() => {
     if (setup.status === "ready" && !setup.dirty) {
       setup.updateModelInventory([routeReadyModels[0], createEverydayToolModel({
@@ -32,9 +33,12 @@ function GuideFixture() {
     <button onClick={() => routing.updateDraftField("sensitivityClass", "confidential")}>Private fixture</button>
     <button onClick={() => routing.toggleRequestedSource("example")}>Source fixture</button>
     <button onClick={() => setUnsafe(!unsafe)}>Untrusted link fixture</button>
+    <button onClick={() => setLesson(!lesson)}>Lesson fixture</button>
     {returned && result ?
       <FirstStep result={result} option={result.selectedRoute} routing={routing} setup={setup} edit={() => setReturned(false)} /> :
       <RouterGuide access={access} routing={routing} context={{ track: "work-marketing", lesson: "first-prompts" }}
+        initialKind={lesson ? "prompt" : undefined}
+        hintFor={lesson ? ({ label }) => label === "example" ? "Compare the two poster titles. Which one names the reader?" : " " : undefined}
         onResults={() => setReturned(true)} returnPath={unsafe ? "//external.invalid" : "/learn/work/marketing/first-prompts"}
         nextLesson={{ title: "Reviewing outputs", path: unsafe ? "//external.invalid" : "/learn/work/marketing/reviewing-outputs" }}
         resourceFor={() => ({ title: "Practice example", path: unsafe ? "/account/../other" : "/learn/work/marketing/what-ai-can-do" })} />}

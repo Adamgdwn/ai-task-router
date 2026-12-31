@@ -44,6 +44,15 @@ const tasks = [
   ["writing", "How do I get started with AI?"],
   ["packaging", "Compare these prices in a table. Use only what I paste below."],
   ["planning", "Put together a lesson plan about AI for a group of retired teachers."],
+  ["synthesis", "Pull the key themes from the event notes."],
+  ["analysis", "Which of the suppliers shipped more boxes on time?"],
+  ["review", "Look over my first draft for missing steps."],
+  ["coding", "Fix the web form that loses the date."],
+  ["writing", "Fix the web page copy to sound friendlier."],
+  ["packaging", "Put my delivery notes into columns by day."],
+  ["planning", "Put the training tasks in order."],
+  ["research", "Find recent studies on delivery times and give me the sources."],
+  ["synthesis", "Sum up these recent studies. Use only the notes I supply."],
 ];
 
 const tools = ["ChatGPT", "Claude", "Gemini", "Copilot", "Perplexity"];

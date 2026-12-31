@@ -45,95 +45,56 @@ export function HelpScreen({ definition }: { definition: ScreenDefinition }) {
       <section className="plainPromise" aria-labelledby="help-routes-heading">
         <h3 id="help-routes-heading">What the three routes mean</h3>
         <ul>
-          <li>
-            <strong>Lean route</strong> - start small. The smallest helper that can plausibly do the job, leaning on
-            your own review for anything risky. It costs the least energy and money, and it costs you the most time.
-          </li>
-          <li>
-            <strong>Balanced route</strong> - an everyday AI helper for a clearer first draft, without jumping to the
-            heaviest option.
-          </li>
-          <li>
-            <strong>Premium route</strong> - the strongest helper you have, for work where uncertainty, quality, or the
-            cost of redoing it matters.
-          </li>
+          <li><strong>Lean route</strong> starts with the lightest suitable tool. Allow time to check its work.</li>
+          <li><strong>Balanced route</strong> aims for a useful first draft at a reasonable cost.</li>
+          <li><strong>Premium route</strong> gives harder decisions more reasoning or review. It can help when mistakes would be expensive.</li>
         </ul>
         <p>
-          A route can be unavailable. If your task is too sensitive for the tools you saved, or you have not saved a
-          tool strong enough for a stage, the app says so instead of recommending something it has ruled out. The
-          Recommendation audit on the Best Options screen shows which check removed it.
+          If a route is unavailable, open Recommendation audit on Best Options. It shows which tool or privacy rule ruled it out.
         </p>
       </section>
 
       <section className="plainPromise" aria-labelledby="help-styles-heading">
         <h3 id="help-styles-heading">What "How To Choose" changes</h3>
+        <p>Choose what matters most. The Router recommends a starting route and you can switch.</p>
         <ul>
-          <li>
-            <strong>Lower energy and cost</strong> - prefer the simplest good-enough option and expect to spend more of
-            your own time checking the result.
-          </li>
-          <li>
-            <strong>Balanced for everyday work</strong> - weigh quality, speed, caution, and effort against each other
-            for normal work.
-          </li>
-          <li>
-            <strong>Best quality when it matters</strong> - use stronger help and more review when mistakes would be
-            expensive.
-          </li>
+          <li><strong>Lower energy and cost</strong> favours lighter tools and more of your own review.</li>
+          <li><strong>Balanced for everyday work</strong> weighs speed, effort and quality together.</li>
+          <li><strong>Best quality when it matters</strong> favours stronger tools and extra checks.</li>
         </ul>
-        <p>
-          The style does not pick the route for you. All three routes are still shown; the style decides which one is
-          recommended first.
-        </p>
       </section>
 
       <section className="plainPromise" aria-labelledby="help-numbers-heading">
         <h3 id="help-numbers-heading">What the numbers mean</h3>
         <ul>
           <li>
-            <strong>If you paid per token</strong> - what the same steps would come to if every one of them were metered
-            at public API list prices, including steps a plan you already pay for would cover. Each step uses a representative API price for that kind of work. Your actual model and search fees may differ. This is not your bill and not money you saved. It exists because a monthly subscription hides the
-            cost of the choice you just made.
+            <strong>If you paid per token</strong> estimates the whole route at representative public API prices,
+            even for steps your plan covers. This is not your bill and not money you saved.
           </li>
           <li>
-            <strong>Added to your bill</strong> - the narrower figure: only what a metered account would actually charge
-            you. A flat monthly plan or a free tier is already paid for, so it adds nothing here.
+            <strong>Added to your bill</strong> estimates extra charges on metered accounts. Steps included
+            in a subscription or free plan count as zero here.
           </li>
           <li>
-            <strong>Estimated energy</strong> - a per-use compute-energy estimate built from representative public
-            inference figures, with a small nonzero floor for manual and local work, because real device use is not
-            zero. It is an order-of-magnitude comparison between routes, not a measurement of your run.
+            <strong>Estimated energy</strong> compares routes using published figures and a small allowance for
+            local device use. The light-bulb comparison expresses the same estimate in minutes of running
+            a 10-watt LED. Neither figure measures your device.
           </li>
           <li>
-            <strong>The light-bulb comparison</strong> - the same energy figure said in a unit you can picture. A
-            watt-hour is one watt for one hour, so "a 10-watt LED bulb for 7 minutes" is arithmetic on the figure
-            beside it, not a second estimate. It adds no accuracy and claims nothing extra; it only makes the number
-            readable, because watt-hours are a unit almost nobody has a feel for.
+            <strong>Accepted or edited choices</strong> counts only routes you marked Accepted or Edited.
+            If the total looks low, open Review saved choices and update “What happened?” in Past Choices.
+            Deferred and Rejected choices stay out of the total.
           </li>
           <li>
-            <strong>Accepted or edited choices</strong> - how many recommendations you marked Accepted or Edited on
-            this device, with their totals and how they split across lean, balanced, and premium. Deferred and Rejected
-            choices stay out of the total. If saved plans exist while this number is zero, use Review saved choices and
-            update What happened? in Past Choices after you use a route. The app cannot see what you actually did.
+            <strong>Your pattern on Past Choices</strong> compares the estimated costs of the routes you followed
+            with the heaviest alternatives offered. Only choices with both estimates and a heavier alternative count.
           </li>
           <li>
-            <strong>Your pattern on Past Choices</strong> - the same idea across your whole log. It totals what the
-            routes you followed would come to if metered, next to what the heaviest route you were offered each time
-            would have come to. Both are estimates on the same basis, so the pair is a comparison, not money in your
-            pocket. Only choices where a heavier route was also on offer are counted, and choices saved before these
-            estimates existed are left out rather than counted as zero.
-          </li>
-          <li>
-            <strong>The three worked examples on Task Router</strong> - worked examples using published prices and inference
-            figures, shown before you describe anything so the idea is readable up front. They are not your usage. The
-            middle one nets out the extra runs a too-small tool causes, which is why it can say that routing everything
-            to the cheapest option is not the lesson.
+            <strong>The worked examples on Task Router</strong> use published figures. They show why a light
+            tool can cost more if you need several attempts. They never use your own history.
           </li>
         </ul>
-        <p>
-          Every figure is an estimate. Taxes, caching, free tiers, search add-ons, provider limits, retries, and how
-          long your prompt really is all move the real number.
-        </p>
+        <p>Actual costs depend on your model, prompt length, plan limits, taxes, search fees, caching and retries.</p>
       </section>
 
       <section className="plainPromise" aria-labelledby="help-storage-heading">

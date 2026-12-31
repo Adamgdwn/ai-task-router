@@ -2,7 +2,9 @@
 import { guideModelInput, interpretGuide } from "../../../server/guideDecisions";
 import { guideKinds, guideRequest, guideResponse, labels, type GuideKind } from "../../guide/contract";
 import { requestGuide } from "../../guide/client";
-import { coachingHint, localHints } from "../../guide/coaching";
+import { coachingHint, localHints, promptFocus } from "../../guide/coaching";
+import { promptParts } from "../../domain/prompting/promptParts";
+import marketing from "../guide/cases-marketing.json";
 
 const example = { version: 1, kind: "choose", consent: true, sensitivity: "public",
   description: "Compare two fictional delivery routes.",
@@ -92,6 +94,24 @@ const cases = [
 ] as const;
 
 describe("fictional work scenarios, with no provider traffic", () => {
+  it("relates every taught prompt part to a suggestion and keeps verification separate", () => {
+    expect(promptFocus).toEqual({
+      goal: "Job or Why", audience: "Reader", context: "Role, Background or Facts",
+      format: "Shape", constraints: "Limits", verification: "After you get an answer",
+    });
+    const taught = Object.keys(promptParts);
+    expect(taught).toEqual(["Role", "Background", "Job", "Why", "Reader", "Facts", "Limits", "Shape"]);
+    for (const name of taught) expect(Object.values(promptFocus).join(" ")).toContain(name);
+  });
+  it("accepts the 26 fictional Marketing inputs and validates expected labels without calling Jev", () => {
+    expect(marketing.cases).toHaveLength(26);
+    for (const { kind, text, want } of marketing.cases) {
+      const request = guideRequest.parse({ ...example, kind, description: text });
+      const input = guideModelInput(request);
+      expect(input.state).toEqual({ description: text });
+      for (const label of want) expect(Object.keys(input.questions.label.criteria)).toContain(label);
+    }
+  });
   for (const [area, kind, description, label, expected, restricted] of cases) {
     it(area + " gives a specific next action and blocks the restricted counterpart", async () => {
       const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json(interpretGuide(kind, mock(kind, label)).result));

@@ -162,6 +162,7 @@ describe("prompt package generator", () => {
     expect(instruction).toContain("Handoff stage: Create.");
     expect(instruction).toContain("Upgrade prompt design only if the master prompt misses deliverables");
     expect(instruction).toContain("four sections only: Plan, Do, Check, Act");
+    expect(instruction).toContain("Role, Background, Job, Why, Reader, Facts, Limits, Shape");
     expect(instruction).not.toMatch(/\b(DMAIC|Define|Measure|Analyze|Improve|Control)\b/);
   });
 

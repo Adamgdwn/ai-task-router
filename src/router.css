@@ -204,6 +204,13 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #235fb8; outline-off
 .firstStep h4 { margin: 22px 0 10px; }
 .starterPrompt { white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; border-radius: 8px; background: #f2f7fb; padding: 18px; max-height: 21rem; overflow: auto; }
 .firstStep .findMatch { display: inline-flex; margin-right: 12px; }
+.firstStep .effortNote { margin: .85rem 0; }
+.effortNote small { display: block; color: var(--muted-ink); font-size: .92rem; }
+.promptTips { margin-top: 1rem; border-top: 1px solid var(--line); }
+.promptTips summary { padding: .85rem 0; cursor: pointer; color: var(--brand-strong); font-weight: 650; }
+.promptTips dl { display: grid; gap: .6rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.promptTips dt { color: var(--brand-navy); font-weight: 700; }
+.promptTips dd { margin: .15rem 0 .25rem; }
 @media (max-width: 1140px) {
   .toolPicks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .toolPicks button { justify-content: center; }
@@ -245,6 +252,8 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #235fb8; outline-off
   .quickActions, .quickSide { gap: 16px; }
   .quickActions { justify-content: center; }
   .findMatch { width: 100%; }
+  .optionSwitch button { flex: 1 1 100%; justify-content: center; }
+  .starterPrompt { max-height: none; }
 }
 @media (max-width: 375px) {
   .masthead button { font-size: .74rem; }

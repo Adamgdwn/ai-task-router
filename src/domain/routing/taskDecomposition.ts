@@ -46,6 +46,8 @@ type DeliverableDetector = {
 };
 
 const buildIntentPatterns = [
+  /\b(build|code|debug|fix)\b.{0,30}\bweb ?(?:page|form)\b/,
+  /\b(?:web ?form|code)\b.{0,45}\bbug\b/,
   /\b(build|create|make|develop|implement|ship|design|fix|debug|refactor|program|code)\b.{0,50}\b(app|application|tool|tracker|dashboard|prototype|code|codebase|software|website|web app|script|plugin|component|api|function)\b/,
   /\bplan (?:a |an |the )?(?:[\w-]+ ){0,3}(app|application|dashboard|prototype|website|web app)\b/,
   /\b(write|generate|debug|refactor|implement)\b.{0,35}\b(python|javascript|typescript|sql|html|css|code|script|query)\b/,
@@ -540,7 +542,7 @@ export function textHasBuildIntent(text: string) {
   if (/\b(?:video|youtube|podcast|voiceover|voice-over|sales call|training|phone|speech|film|commercial|tv|reel|ad|dialogue|screenplay|tiktok)\b/.test(text) &&
       /\bscripts?\b/.test(text) && !/\b(?:code|debug|automate|refactor|programming)\b/.test(text)) return false;
   if (/\b(?:job|grant|college|loan|scholarship|school|visa|rental|university) application\b/.test(text)) return false;
-  if (/\b(website|app|product|software) (copy|text|description|review|announcement|content)\b/.test(text) &&
+  if (/\b(website|web ?page|web ?form|app|product|software) (copy|text|description|review|announcement|content)\b/.test(text) &&
       !/\b(code|implement|debug|refactor)\b/.test(text)) return false;
   return buildIntentPatterns.some((pattern) => new RegExp(pattern.source, pattern.flags).test(text));
 }
