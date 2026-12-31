@@ -1,8 +1,8 @@
 # 2026-07-09T03:04:01+00:00 - Start Here
 
-Last Updated: 2026-12-30T19:31:07-06:00
+Last Updated: 2026-12-30T21:49:24-06:00
 Status: draft
-Status Updated: 2026-12-30T19:31:07-06:00
+Status Updated: 2026-12-30T21:49:24-06:00
 Owner: Project Owner
 
 ## Current Plan
@@ -25,7 +25,7 @@ Current priorities:
 
 ## Current Build Pathway
 
-**Resume with [Chunk 16](docs/2026-07-09-current-build-pathway.md#chunk-16---release-protection-and-guide-preview).** Website main and Finance both contain the verified Router. The source sync uses the existing repository while the long-term layout remains undecided. Check the [release inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md) before another release. The isolated [Guide preview](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) has passed simulated checks. Host integration and live validation remain open.
+**Resume with [Chunk 17](docs/2026-07-09-current-build-pathway.md#chunk-17---pinned-guide-and-lesson-return).** The [pinned handoff](docs/2026-12-30%20-%20Router%20Coordination.md) covers the Guide and free Router builds. The website still needs to integrate and validate them. The [current deployment inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md) remains the rollback baseline.
 
 Do not load superseded pathway archives during normal startup. Use the active pathway above for current chunks, validation expectations, and handoff.
 

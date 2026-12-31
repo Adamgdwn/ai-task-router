@@ -1,6 +1,6 @@
 # Your AI Guide integration contract
 
-Last Updated: 2026-12-30T21:44:54-06:00
+Last Updated: 2026-12-30T21:49:24-06:00
 Status: active
 Owner: Router maintainer and OldSkoolAI website maintainer
 
@@ -50,7 +50,7 @@ Use `getCurrentUser()` and existing course checks including `hasTrackAccess` for
 | kind | Required `choose`, `prompt`, `safety` or `stuck`. |
 | consent | Required literal true for this exact check after disclosure and preview. Changing text, purpose or context invalidates it. |
 | sensitivity | Required literal `public`. All other material stays local. |
-| description | Required single short, learner-selected public summary, After trimming, 1–1,200 UTF-16 code units for `prompt` and 1–600 for all others. The 4,096-byte HTTP limit still applies. Never prefill course answers or attach documents. For prompt checks use a fictional or redacted practice example. |
+| description | Required single short, learner-selected public summary. After trimming, 1–1,200 UTF-16 code units for `prompt` and 1–600 for all others. The 4,096-byte HTTP limit still applies. Never prefill course answers or attach documents. For prompt checks use a fictional or redacted practice example. |
 | context | Optional strict object containing both `track` and `lesson`, each a lower-case ASCII slug up to 80 characters. Website only. Omit for standalone checks. |
 
 The site validates `guideRequest` and applies the same exclusions as the browser before any call. Never trust consent or sensitivity flags alone. Only the public description is in provider state. Do not send course IDs, progress, lesson text, answers, documents, learner identity, inventory, stored records or URLs. The website keeps the authorized lesson/resource map local to its own UI. A response can select only a predetermined learning action. Lesson lookup, progression and gating are deterministic. Never let learner input or model output select a link or override a restriction.

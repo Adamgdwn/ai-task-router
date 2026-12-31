@@ -1,15 +1,15 @@
 # 2026-07-09T03:04:01+00:00 - Current Build Pathway
 
 Document ID: PATH-ENG-002
-Version: 1.26.0
+Version: 1.27.0
 Status: active
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
 Last Reviewed: 2026-12-30
 Next Review: During the next substantial build session
-Last Updated: 2026-12-30T19:31:07-06:00
-Status Updated: 2026-12-30T19:31:07-06:00
+Last Updated: 2026-12-30T21:49:24-06:00
+Status Updated: 2026-12-30T21:49:24-06:00
 
 ## Purpose
 
@@ -38,7 +38,7 @@ Use this file for current chunks, validation notes, and handoff. Superseded path
 | Owner routing feedback | task complete | Cost chart points now expose hover/focus values; routing detail shows explicit decisions, reasons, checks, and upgrade triggers; complex build requests split build-stage detail into concrete build items instead of collapsing into prompting only. Average-person routing probes now keep ordinary phrases like "build an itinerary" out of software-build routing unless the task asks for an app, tool, code, automation, workflow, or build slice. Best Options now shows stage paths without a hidden disclosure, lets the user choose which route to accept, and counts Accepted or Edited saved routes in local impact. Legacy Deferred or Rejected saves are explicitly excluded and link directly to Past Choices for review. |
 | Compact active pathway extraction | task complete | The active pathway is now this compact file; the long `2026-07-03` pathway is archive-only. |
 | Retired pathway de-reference | task complete | No active docs, required-doc lists, or governance checks reference the retired pathway filename. |
-| Active chunk | 16, source synchronization | Website release preserved. Paid Jev approved for qualifying learners. Website integration, access tests and a required CI check remain outstanding. |
+| Active chunk | 17, pinned Guide | Router work complete. Host integration and production validation remain open. |
 
 ## Product Boundary
 
@@ -103,6 +103,7 @@ Keep each chunk small enough to finish, validate, commit, and hand off without l
 | 14 | Guided AI Labs colours and everyday routing | complete | Verified public release | Original computer illustration retained. Publication moved to Chunk 15 after Pages returned 10000. |
 | 15 | OldSkoolAI website | complete | Verified public release | Website and campaign links, scoped installation, analytics exclusion and live browser tests. |
 | 16 | Release protection and Guide preview | local checks complete | Task complete | Verify website artifacts and both Git revisions, deliver mock-only learner assistance and contract. |
+| 17 | Pinned Guide and lesson return | task complete | Task complete | Implement the seven requested changes and test both artifacts from committed files. |
 
 ## Plan Chunks
 
@@ -451,10 +452,20 @@ The website and Finance branch contain all 23 verified website files. The [scope
 
 The subsequent synchronization authorization covers the 101 scoped paths. The unrelated portfolio status file stays outside Git. The public repository is the current location. A future move into the website repository is under discussion.
 
+### Chunk 17 - Pinned Guide and lesson return
+
+Status: task complete
+Status Updated: 2026-12-30T21:49:24-06:00
+Owner: Router maintainer
+
+Adam approved the revised privacy rule before use. The checks screen for sensitive details and assessed answers. Removed the extra fit veto. Only prompt checks accept up to 1,200 characters. The site decides progression. Both the free app and Guide restrict lesson links to known paths. [Pinned artifacts and host instructions](2026-12-30%20-%20Router%20Coordination.md) refer to source `d1075d2`. No production changes or repository move.
+
 ## Validation Log
 
 | Timestamp | Command | Result | Notes |
 |---|---|---|---|
+| 2026-12-30T21:49:24-06:00 | Clean npm install, unit and script suites, browser workflows, build, scan, Guide and static release scripts | pass | Identical hashes on two builds. Mounted offline smoke passed. Corrected the mobile test to use the visible My AI Tools tab. |
+| 2026-12-30T21:49:24-06:00 | Fictional evaluation and host boundary | pass | 172 paid calls, four local blocks. All preset thresholds passed. Temporary host tests passed 41 checks with simulated dependencies. |
 | 2026-07-09T03:04:01+00:00 | `bash scripts/governance-preflight.sh` | pass | 0 warnings before extracting the compact active pathway. |
 | 2026-07-09T03:04:01+00:00 | `bash scripts/governance-preflight.sh` | pass | 0 warnings after updating active-plan routing references. |
 | 2026-07-09T03:04:01+00:00 | `rg -n "docs/2026-07-09-current-build-pathway.md\|2026-07-09-current-build-pathway" START_HERE.md AGENTS.md AI_BOOTSTRAP.md docs/context-map.md README.md project-control.yaml` | pass | Startup, bootstrap, context map, README, and control docs point to the compact active pathway. |
@@ -678,6 +689,10 @@ Acceptance result:
 The active pathway now includes a chunk queue and six plan chunks with objective, user outcome, likely files, non-goals, acceptance criteria, validation expectations, and stop condition. `START_HERE.md` now points new sessions to the chunk queue and names Chunk 1 as the recommended next build chunk.
 
 ## Next Handoff
+
+2026-12-30T21:49:24-06:00 — Use the [1.0.0 handoff](2026-12-30%20-%20Router%20Coordination.md). Website integration, assessment enforcement, retention checks and deployment remain with the website team.
+
+### Earlier December handoff
 
 2026-12-30T19:31:07-06:00 — The free release `231cdb0` corresponds to the verified website files in `8d606a5` and `003c2ef`. Adam approved pushing the scoped changes to the existing Router repository and enabling Jev for eligible paid learners. See the [handover](2026-12-30%20-%20Router%20Coordination.md) for the remaining host requirements. The free build still has no provider dependency. No repository migration was requested.
 
