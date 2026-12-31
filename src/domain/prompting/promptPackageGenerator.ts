@@ -24,7 +24,7 @@ type PromptPackageContext = {
 };
 
 const manualUseBoundary =
-  "Use this prompt package as manual guidance only. The app does not send prompts, call tools, connect accounts, approve output, or record outside-tool results.";
+  "Use this prompt package as manual guidance only. The app does not send these prompts to the recommended tools, connect accounts, approve output, or record outside-tool results.";
 
 const sourceBoundary =
   "Use only the source IDs listed for this step. Do not use blocked, no-access, undeclared, or sensitivity-disallowed sources.";

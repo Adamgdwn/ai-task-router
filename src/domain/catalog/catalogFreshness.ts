@@ -38,14 +38,7 @@ export type AnnouncedCatalogChange = {
   summary: string;
 };
 
-export const announcedCatalogChanges: readonly AnnouncedCatalogChange[] = [
-  {
-    id: "anthropic-sonnet-5-introductory-pricing-ends",
-    effectiveAt: "2026-09-01T00:00:00.000Z",
-    summary:
-      "Claude Sonnet 5 introductory API pricing ends and the premium text anchor moves from $2/$10 to $3/$15 per million tokens.",
-  },
-];
+export const announcedCatalogChanges: readonly AnnouncedCatalogChange[] = [];
 
 type CatalogFreshness = {
   reviewedAt: string;

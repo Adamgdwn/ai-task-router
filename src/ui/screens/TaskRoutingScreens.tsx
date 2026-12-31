@@ -33,6 +33,7 @@ import type { ImpactCounterController } from "../state/useImpactCounter";
 import { ImpactInsightPanel } from "./ImpactInsightPanel";
 import { ScreenHeader } from "./SetupScreens";
 import type { ScreenDefinition } from "./screenDefinitions";
+import { FirstStep } from "./FirstStep";
 import { StageGuidancePanel } from "./StageGuidancePanel";
 
 const publicImpactSnapshot = buildDefaultPublicImpactSnapshot();
@@ -51,6 +52,7 @@ type TaskIntakeScreenProps = TaskRoutingScreenProps & {
 type RouteResultsScreenProps = TaskRoutingScreenProps & {
   onOpenTaskIntake: () => void;
   onOpenToolInventory: () => void;
+  onOpenPrompts: () => void;
 };
 
 export function TaskIntakeScreen({ definition, routing, setup, onRouteGenerated }: TaskIntakeScreenProps) {
@@ -274,6 +276,7 @@ export function RouteResultsScreen({
   setup,
   onOpenTaskIntake,
   onOpenToolInventory,
+  onOpenPrompts,
 }: RouteResultsScreenProps) {
   const result = routing.routeResult;
 
@@ -293,6 +296,8 @@ export function RouteResultsScreen({
         <GeneratedResults
           impactCounter={impactCounter}
           onOpenToolInventory={onOpenToolInventory}
+          onOpenPrompts={onOpenPrompts}
+          edit={onOpenTaskIntake}
           result={result}
           routing={routing}
           setup={setup}
@@ -326,7 +331,7 @@ function RoutingStatus({ routing, setup }: { routing: TaskRoutingController; set
   return (
     <p className="setupBoundaryNote">
       Recommendations are prepared in this browser from your choices and task details. The app does not search, connect
-      accounts, call providers, or run the work for you.
+      accounts, or run the work for you.
     </p>
   );
 }
@@ -500,14 +505,18 @@ function formatReviewDate(timestamp: string) {
 
 function GeneratedResults({
   result,
+  edit,
   impactCounter,
   onOpenToolInventory,
+  onOpenPrompts,
   routing,
   setup,
 }: {
   result: GeneratedRouteResult;
+  edit: () => void;
   impactCounter?: ImpactCounterController;
   onOpenToolInventory: () => void;
+  onOpenPrompts: () => void;
   routing: TaskRoutingController;
   setup: SetupConfigurationController;
 }) {
@@ -552,12 +561,36 @@ function GeneratedResults({
         </div>
       ) : null}
 
+      {selectedOption && <FirstStep key={selectedOption.id} result={result} option={selectedOption}
+        routing={routing} setup={setup} edit={edit} />}
+
+      <section className="saveRoutePanel" aria-labelledby="save-route-heading">
+        <div>
+          <h3 id="save-route-heading">Accept and save this route</h3>
+          <p>
+            Selected route: <strong>{selectedOption?.label ?? "Choose a route above"}</strong>. Save it with the
+            decision card and copy-ready prompts on this device.
+          </p>
+        </div>
+        <button
+          disabled={!selectedOption || routing.saveStatus === "saving" || routing.saveStatus === "saved"}
+          onClick={() => void handleSaveSelectedRoute()}
+          type="button"
+        >
+          {routing.saveStatus === "saved" ? "Saved on this device" : "Accept selected route and save prompts"}
+        </button>
+        {routing.saveStatus === "saved" && <button type="button" onClick={onOpenPrompts}>Open saved prompts</button>}
+        <span aria-live="polite" role="status">
+          {routing.saveMessage}
+        </span>
+      </section>
+
       <section className="resultSummaryBand" aria-labelledby="result-summary-heading">
         <div>
-          <p className="screenKicker">Task evaluation</p>
-          <h3 id="result-summary-heading">{recommendationHeading(recommended)}</h3>
-          <p>{taskEvaluationSummary(result.task, recommended)}</p>
-          <p>{nextActionSummary(result, recommended)}</p>
+          <p className="screenKicker">Selected route</p>
+          <h3 id="result-summary-heading">{recommendationHeading(selectedOption)}</h3>
+          <p>{taskEvaluationSummary(result.task, selectedOption)}</p>
+          <p>{nextActionSummary(result, selectedOption)}</p>
         </div>
         <dl>
           <div>
@@ -570,11 +603,11 @@ function GeneratedResults({
           </div>
           <div>
             <dt>Best helper</dt>
-            <dd>{primaryHelperLabel(recommended)}</dd>
+            <dd>{primaryHelperLabel(selectedOption)}</dd>
           </div>
           <div>
             <dt>Route aim</dt>
-            <dd>{routeAimLabel(recommended)}</dd>
+            <dd>{routeAimLabel(selectedOption)}</dd>
           </div>
         </dl>
       </section>
@@ -639,25 +672,6 @@ function GeneratedResults({
         />
       ) : null}
 
-      <section className="saveRoutePanel" aria-labelledby="save-route-heading">
-        <div>
-          <h3 id="save-route-heading">Accept and save this route</h3>
-          <p>
-            Selected route: <strong>{selectedOption?.label ?? "Choose a route above"}</strong>. Save it with the
-            decision card and copy-ready prompts on this device.
-          </p>
-        </div>
-        <button
-          disabled={!selectedOption || routing.saveStatus === "saving" || routing.saveStatus === "saved"}
-          onClick={() => void handleSaveSelectedRoute()}
-          type="button"
-        >
-          {routing.saveStatus === "saved" ? "Saved on this device" : "Accept selected route and save prompts"}
-        </button>
-        <span aria-live="polite" role="status">
-          {routing.saveMessage}
-        </span>
-      </section>
     </div>
   );
 }
@@ -1579,7 +1593,7 @@ function impactDataFreshnessLabel(reviewedAt: string) {
 function routeChartColor(strategy: RouteOption["strategy"]) {
   const colors: Record<RouteOption["strategy"], string> = {
     lean: "#0b82a6",
-    balanced: "#6f8f2f",
+    balanced: "#3d51ae",
     premium: "#94505d",
   };
 

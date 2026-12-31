@@ -3,10 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * The app ships as one JavaScript bundle on purpose. The service worker caches assets when they are
- * fetched rather than precaching a chunk list, so a single bundle is the thing that guarantees the app
- * still works offline after one visit. Splitting it lazily would break that for any tab the user had not
- * opened before going offline.
+ * The build precaches the JavaScript and CSS so the router works offline after one visit.
+ * Track total transfer size across all chunks, including future lazy imports.
  *
  * One bundle means nothing stops it growing. Vite's own warning fires at 500 kB and has been recorded as
  * "passed with existing warning" in every validation log since 2026-07-05, which is how a warning stops
@@ -24,9 +22,9 @@ import path from "node:path";
 const kB = 1000;
 
 const budgets = {
-  // Measured 2026-07-27 at 702.35 kB raw / 197.79 kB gzip after the stage-first planning grammar.
-  // Only the raw ceiling moved; the compressed download still has to fit the original 200 kB guard.
-  javascript: { rawBytes: 705 * kB, gzipBytes: 200 * kB },
+  // 2026-12-30: quick intake, starter prompts and optional Jev fallback share the
+  // offline bundle. Both builds must stay within 725 kB raw and 210 kB compressed.
+  javascript: { rawBytes: 725 * kB, gzipBytes: 210 * kB },
   stylesheet: { rawBytes: 60 * kB, gzipBytes: 12 * kB },
 };
 

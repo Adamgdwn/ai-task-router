@@ -1,5 +1,5 @@
 import type { ModelInventoryItem, SourcePermission, TaskIntake } from "../types";
-import { taskNeedsEvidenceCheck } from "./taskDecomposition";
+import { suppliedOnly, taskNeedsEvidenceCheck } from "./taskDecomposition";
 
 type HardGateBlockKind = "model" | "source";
 type HardGateBlockReason =
@@ -49,7 +49,9 @@ export const noToolsConfiguredMessage =
 export function evaluateHardGates({ task, models }: EvaluateHardGatesInput): HardGateResult {
   const requestedSourceIds = sourceIdsRequestedOrImpliedByTask(task);
   const sourceEvaluation = evaluateSources(task, requestedSourceIds);
-  const sourcePermissionCeiling = highestPermissionLevel(sourceEvaluation.allowedSources);
+  // A description can itself be sensitive, even when no separate source is selected.
+  const taskFloor = task.sensitivityClass === "regulated" ? 3 : task.sensitivityClass === "confidential" ? 2 : 0;
+  const sourcePermissionCeiling = Math.max(taskFloor, highestPermissionLevel(sourceEvaluation.allowedSources));
   const modelEvaluation = evaluateModels(task, models, sourcePermissionCeiling);
   const warnings = evaluateWarnings(task, sourceEvaluation.allowedSources, modelEvaluation.allowedModels, models);
   const requiresHumanApproval = needsHumanApproval(task);
@@ -94,6 +96,11 @@ function evaluateSources(task: TaskIntake, requestedSourceIds: Set<string>) {
       continue;
     }
 
+    if (source.sourceType === "web" && suppliedOnly(task.description)) {
+      blockedSources.push({ kind: "source", id: source.id, label: source.label,
+        reasonCode: "source-no-access", reason: "The task limits the work to the material provided." });
+      continue;
+    }
     if (source.permissionLevel === 0) {
       blockedSources.push({
         kind: "source",

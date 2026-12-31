@@ -639,7 +639,9 @@ function selectReviewMode(input: {
     return null;
   }
 
-  return withDecisionReasons(review, [
+  const reviewMode = context.workPlan.primaryWorkRole === "quality-review"
+    ? directWorkMode(review, task, context.reasoning) : review;
+  return withDecisionReasons(reviewMode, [
     taskReasoningSummary(context.reasoning),
     independentReview
       ? "A different saved helper is used for review so the check is not performed by the same model that produced the result."
@@ -711,19 +713,12 @@ function adaptModeForAssignedRole(mode: ToolModeCandidate, workRole: WorkRole): 
 
   const roleLabel =
     workRole === "scope-framing"
-      ? "for research-backed scope framing"
+      ? "for scope framing"
       : workRole === "plan-synthesis"
         ? "for the reasoning-heavy planning pass"
         : "for the lightweight action handoff";
   const modeLabel = mode.modeLabel
-    .replace(
-      /for current-facts framing, not final app execution/gi,
-      "for scope framing and approved source checks, not final execution",
-    )
-    .replace(
-      /for source-backed framing, not final app execution/gi,
-      "for scope framing and approved source checks, not final execution",
-    )
+    .replace(/for source checks/gi, "for scope framing and approved source checks")
     .replace(/for the master prompt/gi, roleLabel)
     .replace(/after the master prompt is clear/gi, roleLabel)
     .replace(/after the prompt is clear/gi, roleLabel)
@@ -936,13 +931,13 @@ function roleInstruction(input: {
 
   switch (workRole) {
     case "scope-framing":
-      return `Use ${mode.displayLabel} to turn the rough request into an execution-ready scope. Draft the outcome, audience, boundaries, assumptions, missing decisions, required deliverables, dependencies, risks, measures, and acceptance checks for ${deliverableSummary}. Make reasonable assumptions explicit and ask the user only about genuinely blocking unknowns. Finish with a copy-ready working brief for the reasoning stage. ${outputContract} ${reasonText} Upgrade trigger: ${upgradeTrigger} The app does not send task data to the model.`;
+      return `Use ${mode.displayLabel} to turn the rough request into an execution-ready scope. Draft the outcome, audience, boundaries, assumptions, missing decisions, required deliverables, dependencies, risks, measures, and acceptance checks for ${deliverableSummary}. Make reasonable assumptions explicit and ask the user only about genuinely blocking unknowns. Finish with a copy-ready working brief for the reasoning stage. ${outputContract} ${reasonText} Upgrade trigger: ${upgradeTrigger} You decide what to share with this tool.`;
     case "evidence-check":
       return `Manually use ${mode.displayLabel} for current facts, citations, model availability, and privacy notes before relying on the result. Use only allowed source IDs (${sourceText}). Cover ${deliverableSummary}. ${outputContract} ${reasonText} The app does not search, fetch, or call the tool.`;
     case "plan-synthesis":
       return `Use ${mode.displayLabel} for the reasoning-heavy pass. Starting from the framed scope and any evidence notes, produce the actual ${task.outputType} for ${deliverableSummary}. Build a real sequence from dependencies; name outputs, owners, assumptions, decisions, risks, measures, review points, acceptance checks, and the first action. Do not return prompt advice or ask the user to rebuild the scope. ${outputContract} ${reasonText} Upgrade trigger: ${upgradeTrigger}`;
     case "prompt-design":
-      return `Use ${mode.displayLabel} for the thinking-heavy prompt-design pass. Build a master prompt that covers ${deliverableSummary}, names allowed inputs, privacy limits, acceptance checks, four sections only (Plan, Do, Check, Act), the execution helper, and the upgrade trigger. ${context.decomposition.complexBuildPlan ? "Do not create only prompt advice; make the prompt require the actual build plan and first usable slice. " : ""}${outputContract} ${reasonText} Upgrade trigger: ${upgradeTrigger} The app does not send task data to the model.`;
+      return `Use ${mode.displayLabel} for the thinking-heavy prompt-design pass. Build a master prompt that covers ${deliverableSummary}, names allowed inputs, privacy limits, acceptance checks, four sections only (Plan, Do, Check, Act), the execution helper, and the upgrade trigger. ${context.decomposition.complexBuildPlan ? "Do not create only prompt advice; make the prompt require the actual build plan and first usable slice. " : ""}${outputContract} ${reasonText} Upgrade trigger: ${upgradeTrigger} You decide what to share with this tool.`;
     case "execution":
       return usesSeparatePromptDesign
         ? `Run the approved master prompt in ${mode.displayLabel}. Produce the requested ${task.outputType} for ${deliverableSummary}, not another prompt-writing plan. Keep the first pass small enough to review. ${outputContract} ${reasonText} Upgrade trigger: ${upgradeTrigger}`

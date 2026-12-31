@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
-import { z } from "zod";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RouteSource } from "./quickRoute";
+import type { z } from "zod";
 import { defaultTaskTemplates } from "../../domain/defaults/defaultTaskTemplates";
 import { generatePromptPackage } from "../../domain/prompting/promptPackageGenerator";
 import { generateRouteCandidates, type RouteCandidateGenerationResult } from "../../domain/routing/candidateGeneration";
@@ -51,6 +52,7 @@ export type TaskRoutingErrorField =
 type TaskRoutingValidationErrors = Partial<Record<TaskRoutingErrorField, string[]>>;
 
 export type GeneratedRouteResult = {
+  source: RouteSource;
   task: TaskIntake;
   hardGateResult: HardGateResult;
   candidateResult: RouteCandidateGenerationResult;
@@ -79,7 +81,8 @@ export type TaskRoutingController = {
   updateDraftField: <Key extends keyof TaskRoutingDraft>(field: Key, value: TaskRoutingDraft[Key]) => void;
   applyTemplate: (templateId: TaskTemplate["id"] | "custom") => void;
   toggleRequestedSource: (sourceId: string) => void;
-  generateRoute: () => Promise<boolean>;
+  generateRoute: (input?: TaskRoutingDraft, source?: RouteSource) => Promise<boolean>;
+  startTask: (description: string) => void;
   selectRouteOption: (optionId: string) => void;
   saveGeneratedRoute: () => Promise<boolean>;
 };
@@ -135,6 +138,8 @@ const fieldLabels: Partial<Record<TaskRoutingErrorField, string>> = {
 };
 
 export function useTaskRouting({ setup, store }: UseTaskRoutingInput): TaskRoutingController {
+  // Only automatic evidence flags expire when the user starts a different task.
+  const inferred = useRef({ requiresCurrentFacts: false, requiresCitations: false });
   const [draft, setDraft] = useState<TaskRoutingDraft>(initialDraft);
   const [routeResult, setRouteResult] = useState<GeneratedRouteResult | null>(null);
   const [validationErrors, setValidationErrors] = useState<TaskRoutingValidationErrors>({});
@@ -158,6 +163,8 @@ export function useTaskRouting({ setup, store }: UseTaskRoutingInput): TaskRouti
 
   const updateDraftField = useCallback(
     <Key extends keyof TaskRoutingDraft>(field: Key, value: TaskRoutingDraft[Key]) => {
+      if (field === "requiresCurrentFacts") inferred.current.requiresCurrentFacts = false;
+      if (field === "requiresCitations") inferred.current.requiresCitations = false;
       setDraft((currentDraft) =>
         resetGeneratedRoute({
           ...currentDraft,
@@ -181,6 +188,7 @@ export function useTaskRouting({ setup, store }: UseTaskRoutingInput): TaskRouti
         return;
       }
 
+      inferred.current = { requiresCurrentFacts: false, requiresCitations: false };
       const availableSourceIds = new Set(
         setup.configuration?.sourcePermissionRegistry.map((sourcePermission) => sourcePermission.id) ?? [],
       );
@@ -228,8 +236,14 @@ export function useTaskRouting({ setup, store }: UseTaskRoutingInput): TaskRouti
     [resetGeneratedRoute],
   );
 
-  const generateRoute = useCallback(async () => {
-    const taskResult = buildTaskFromDraft(draft, setup);
+  // Tool and policy edits invalidate the displayed plan just as a task edit does.
+  useEffect(() => {
+    setRouteResult(null);
+    setSelectedRouteOptionId(null);
+  }, [setup.configuration, setup.activePolicy]);
+
+  const generateRoute = useCallback(async (input = draft, source: RouteSource = "local") => {
+    const taskResult = buildTaskFromDraft(input, setup);
 
     if (!taskResult.ok) {
       setValidationErrors(taskResult.errors);
@@ -283,7 +297,11 @@ export function useTaskRouting({ setup, store }: UseTaskRoutingInput): TaskRouti
       });
 
       setValidationErrors({});
+      if (input.requiresCurrentFacts && !draft.requiresCurrentFacts) inferred.current.requiresCurrentFacts = true;
+      if (input.requiresCitations && !draft.requiresCitations) inferred.current.requiresCitations = true;
+      setDraft(input);
       setRouteResult({
+        source,
         task,
         hardGateResult,
         candidateResult,
@@ -400,6 +418,15 @@ export function useTaskRouting({ setup, store }: UseTaskRoutingInput): TaskRouti
     applyTemplate,
     toggleRequestedSource,
     generateRoute,
+    startTask: (description) => {
+      setDraft(resetGeneratedRoute({
+        ...draft, id: "", title: "", templateId: "custom", description,
+        knowledgeWorkType: initialDraft.knowledgeWorkType, outputType: initialDraft.outputType,
+        requiresCurrentFacts: draft.requiresCurrentFacts && !inferred.current.requiresCurrentFacts,
+        requiresCitations: draft.requiresCitations && !inferred.current.requiresCitations,
+      }));
+      inferred.current = { requiresCurrentFacts: false, requiresCitations: false };
+    },
     selectRouteOption,
     saveGeneratedRoute,
   };

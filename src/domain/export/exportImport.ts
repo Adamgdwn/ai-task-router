@@ -87,7 +87,7 @@ const routeCardsExportSchema = z.array(routeCardSchema).superRefine(addDuplicate
 const promptPackagesExportSchema = z.array(promptPackageSchema).superRefine(addDuplicateIdIssues);
 const routeLogEntriesExportSchema = z.array(routeLogEntrySchema).superRefine(addDuplicateIdIssues);
 const manualUseBoundary =
-  "Use this artifact as manual guidance only. The app does not send prompts, call tools, connect accounts, approve output, or execute outside actions.";
+  "Use this artifact as manual guidance only. The app does not send these prompts to the recommended tools, connect accounts, approve output, or execute outside actions.";
 
 const exportedLocalConfigurationSchema = z
   .object({

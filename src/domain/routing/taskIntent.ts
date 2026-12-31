@@ -1,0 +1,48 @@
+import type { TaskIntake } from "../types";
+import { suppliedOnly, textHasBuildIntent } from "./taskDecomposition.ts";
+
+export const intents = {
+  writing: ["writing", "draft"],
+  synthesis: ["synthesis", "brief"],
+  planning: ["planning", "plan"],
+  analysis: ["analysis", "answer"],
+  coding: ["coding", "code"],
+  research: ["research", "brief"],
+  review: ["review", "answer"],
+  slides: ["packaging", "slide outline"],
+  table: ["packaging", "table"],
+  prompt: ["writing", "prompt package"],
+} as const satisfies Record<string, [TaskIntake["knowledgeWorkType"], TaskIntake["outputType"]]>;
+
+export type Intent = keyof typeof intents;
+export type Classification = { intent: Intent; current: boolean; citations: boolean };
+
+export function localClassification(description: string): Classification {
+  const text = description.toLowerCase().trim().replace(/\s+/g, " ");
+  const match = (pattern: RegExp) => pattern.test(text);
+  const localOnly = suppliedOnly(text);
+  const citations = !localOnly && match(/\b(citations?|cite|(?:with|include|give me|add) (?:links|sources)|source links|references)\b/);
+  const current = !localOnly && (
+    match(/\b(latest|up[- ]to[- ]date|today['’]s (?:prices?|rates?|news)|live scores?|opening hours|weather|forecast for|current (?:prices?|facts?|rates?|rules?|news|pricing|(?:government )?grants?|offers?|laws?|regulations?|listings?))\b/) ||
+    match(/\b(?:cheapest|find|compare|book|search for)\b.*\b(?:flights?|airfares?|hotels?|ticket prices?|train times?|available grants?)\b/) ||
+    match(/\b(?:rates?|prices?|news|what changed|events?|who won|results?|what happened)\b.*\b(?:today|yesterday|this week|this month|right now)\b/)
+  );
+  let intent: Intent = "writing";
+  if (match(/\b(write|draft|create|design|give me)\b.{0,25}\bprompts?\b/)) intent = "prompt";
+  else if (match(/^(?:(?:can|could|would) you |please |help me )*(review|critique|audit|proofread|check)\b/) && !current) intent = "review";
+  else if (textHasBuildIntent(text)) intent = "coding";
+  else if (match(/\b(slides?|slide deck|presentation)\b/)) intent = "slides";
+  else if (match(/\b(into|as|in|create|make|build|produce|generate|give me) (?:a |an |the )?(?:simple |comparison |summary )?(?:table|spreadsheet)\b|\b(tabulate|comparison table)\b/)) intent = "table";
+  else if (match(/\b(rewrite|rephrase|polish|proofread|translate|shorten|(?:video|youtube|podcast) script)\b/)) intent = "writing";
+  else if (match(/\b(plan|roadmap|itinerary|timeline|schedule|milestones|checklist|agenda)\b/)) intent = "planning";
+  else if (current || citations || (!localOnly && match(/\b(research|look up|find sources|search the web)\b/))) intent = "research";
+  else if (match(/\b(compare|analy[sz]e|weigh|pros and cons|choose between|evaluate|formula|chart|graph|calculate)\b/)) intent = "analysis";
+  else if (match(/\b(summari[sz]e|condense|recap|summary|action items|key points)\b/)) intent = "synthesis";
+  return { intent, current, citations };
+}
+
+// The only field eligible for the opt-in check is the short, shareable description.
+export function canClassify(text: string, sensitivity: string, sources: readonly string[]) {
+  return sensitivity === "public" && sources.length === 0 && text.trim().length > 0 && text.length <= 600 &&
+    !/(?:@|\b(?:private|internal|confidential|regulated|password|secret|api[ _-]?key|access token|ssn|patient|payroll)\b|\d[\d ()-]{8,}\d)/i.test(text);
+}

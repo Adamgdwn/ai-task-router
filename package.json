@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:jev": "node scripts/preview-jev.mjs",
     "build": "tsc --noEmit && vite build && node scripts/check-bundle-budget.mjs",
     "scan:web-rc": "node scripts/web-release-candidate-scan.mjs",
     "test": "vitest run",

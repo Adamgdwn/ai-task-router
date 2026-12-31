@@ -1,6 +1,17 @@
 # 2026-07-03T11:49:34-06:00 - Change Log
 
-## Unreleased
+Last Updated: 2026-12-30T17:37:48-06:00
+
+## OldSkoolAI website release
+
+### 2026-12-30
+
+- Published the [browser-only app](https://oldskoolai.com/tools/ai-task-router/index.html) and updated the main hub and campaign. The previous Pages address remains available for earlier local records. The router entry now prevents automatic analytics injection.
+- Added quick routing, task examples, plan selection and a first prompt before saving. Updated OldSkoolAI branding, mobile navigation, browser installation and offline caching.
+- Refreshed model guidance and API estimates. Added permission checks for confidential and regulated descriptions without attachments.
+- Integrated an optional TypeSafe Jev check for public descriptions, with consent, server-side quota and offline fallback. Hosted activation is held.
+
+### Earlier changes
 
 - Replaced fixed route scripting with task-aware reasoning. The router now assesses reasoning demand, evidence need, prompt-handoff value, specialist packaging value, and independent-review value before choosing stages; mode scoring distinguishes fast and thinking modes even when both are included in an account. With the same ChatGPT Go, Perplexity Free, and Microsoft Copilot Free setup, a structured multi-part plan now selects GPT-5.5 Thinking for direct reasoning while a simple rewrite selects GPT-5.5 Instant.
 - Fixed straightforward tasks being forced through the same prompt-builder relay: ordinary plans, drafts, briefs, answers, and tables now go directly to the right-sized execution helper, while separate prompt-design remains reserved for build-shaped or explicitly prompt-producing work. Planning paths and copy-ready instructions now carry the requested responsibilities, dependencies, risks, measures, review points, and first action into the actual output contract.

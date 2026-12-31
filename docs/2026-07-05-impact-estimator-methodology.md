@@ -1,15 +1,15 @@
 # 2026-07-08T22:07:13-06:00 - AI Task Router Impact Estimator Methodology
 
 Document ID: GUI-ENG-002
-Version: 0.10.0
+Version: 0.11.0
 Status: draft
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-05
-Last Reviewed: 2026-07-26
+Last Reviewed: 2026-12-30
 Next Review: Before source refresh, exact public savings claims, social launch copy, live pricing tables, or opt-in estimator release
 Timestamp: 2026-07-08T22:07:13-06:00
-Last Updated: 2026-07-26T21:30:00-06:00
+Last Updated: 2026-12-30T07:23:41-06:00
 
 ## Purpose
 
@@ -61,7 +61,7 @@ A free tier still carries a pricing anchor. Free compute is not free to run, and
 Known coarseness, recorded rather than papered over:
 
 - Only two Gemini anchors are on file, so the Gemini reasoning pass and the Gemini premium benchmark share one and the benchmark is understated. This is an anchor-set gap. Closing it needs a pricing review, not a mapping change, and no price may be invented to fill it.
-- The anchors themselves were reviewed on 2026-07-05 and are representative tiers, not per-model prices. Re-reviewing them is a separate task with its own source snapshot; nothing in this chunk changed an anchor's value.
+- The original anchors were reviewed on 2026-07-05 and are representative tiers, not per-model prices. Re-reviewing them is a separate task with its own source snapshot; nothing in this chunk changed an anchor's value.
 
 Each step records what it would meter at, what it consumes, and which anchor priced it, so a route total can be checked against its parts rather than trusted.
 
@@ -273,14 +273,14 @@ The panel repeats the existing hedges verbatim in substance: worked examples, no
 
 ## Source Snapshot Policy
 
-The current public app uses a source snapshot reviewed on `2026-07-26T21:30:00-06:00`. See the 2026-07-26 Catalog Review section for what was checked and what moved.
+The December review below covers API estimates in the local build. The energy assumptions retain their July dates. Earlier reviews describe historical releases.
 
 | Source area | Evidence or source |
 |---|---|
 | Public app deployment and smoke | [2026-07-05-public-impact-insight-cloudflare-update.md](2026-07-05-public-impact-insight-cloudflare-update.md) |
 | Cloudflare production smoke | [2026-07-05-cloudflare-production-launch-smoke.md](2026-07-05-cloudflare-production-launch-smoke.md) |
 | OpenAI pricing anchor | `https://developers.openai.com/api/docs/pricing` |
-| Anthropic pricing anchor | `https://claude.com/pricing` |
+| Anthropic pricing anchor | `https://platform.claude.com/docs/en/about-claude/pricing` |
 | Google Gemini pricing anchor | `https://ai.google.dev/gemini-api/docs/pricing` |
 | Perplexity pricing anchor | `https://docs.perplexity.ai/docs/getting-started/pricing` |
 | Mistral pricing anchor | `https://mistral.ai/pricing/` |
@@ -403,3 +403,20 @@ That exposed a real gap in the freshness mechanism. The 90-day clock measures ho
 
 Note that the `pricingSources` entry IDs still carry the `-2026-07-05` suffix. They are stable internal keys referenced by every anchor, not dates the user sees; the displayed `reviewedAt` comes from `impactCatalogReviewedAt` and is current. Renaming them is churn, not correction.
 
+
+
+## 2026-12-30 catalog review
+
+The local build uses the following representative rates in USD per million text tokens, input then output. These are comparisons across kinds of work. Account access, subscriptions, additional search fees and model choices in a chat app vary. The December review supersedes the earlier Sonnet 5 promotion. Historical anchor IDs are unchanged for saved records. Energy sources retain the July 26 snapshot.
+
+| Pricing source | Representative models and rates |
+|---|---|
+| [OpenAI](https://developers.openai.com/api/docs/pricing) | GPT-6 Luna 0.10 / 0.50, GPT-6.2 Sol 2 / 10, GPT-6.3 Astra 8 / 40 |
+| [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) | Haiku 5.5 0.10 / 0.50, Sonnet 5.6 2 / 10, Opus 5.6 4 / 20, Fable 5.2 8 / 40 |
+| [Gemini](https://ai.google.dev/gemini-api/docs/pricing) | Helium 1.50 / 7.50, Neon 3 / 15 |
+| [Perplexity](https://docs.perplexity.ai/docs/getting-started/pricing) | Search and Pro Search use the OpenAI Luna and Sol text proxies above. Search charges are excluded. |
+| [xAI](https://docs.x.ai/developers/models) | Grok 4.7 2 / 6 for both tiers |
+| [Mistral](https://mistral.ai/pricing/) | Large 0.50 / 1.50 |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) | Peak Flash 0.30 / 1.20, V4 Pro 1.32 / 3.96 |
+
+Picker guidance also references [ChatGPT modes](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt) and [Gemini modes](https://support.google.com/gemini/answer/18648722). The optional [Jev classifier](https://docs.typesafe.ai/models) is an operator expense outside the task comparisons. Eight synthetic checks used 4,855 input tokens. At the published standard USD 0.042 per million input tokens that averages about USD 0.0255 per thousand similar checks, excluding hosting. Recheck rates before activation.

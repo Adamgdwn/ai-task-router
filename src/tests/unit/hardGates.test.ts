@@ -37,6 +37,16 @@ function getBlockedIds(result: HardGateResult, kind: "model" | "source", reasonC
 }
 
 describe("hard gates", () => {
+  it.each([["confidential", 1], ["regulated", 2]] as const)(
+    "enforces %s handling even with no attached sources", (sensitivityClass, maxPermissionLevel) => {
+      const task = buildTask({ sensitivityClass, requestedSourceIds: [] });
+      const model = { ...routeReadyModels[1], maxPermissionLevel };
+      const result = evaluateHardGates({ task, models: [model] });
+      expect(result.allowedModelIds).toEqual([]);
+      expect(getBlockedIds(result, "model", "model-permission-too-low")).toEqual([model.id]);
+    },
+  );
+
   it("allows safe internal routes while blocking requested no-access sources", () => {
     const task = buildTask({
       sourcePermissions: defaultSources,

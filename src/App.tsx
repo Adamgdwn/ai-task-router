@@ -3,7 +3,9 @@ import { createLocalStore, type LocalStore } from "./storage/localStore";
 import { SavedPromptPackageScreen, SavedRouteCardScreen } from "./ui/screens/RouteArtifactScreens";
 import { RouteLogScreen } from "./ui/screens/RouteLogScreen";
 import { HelpScreen } from "./ui/screens/HelpScreen";
-import { PolicySettingsScreen, StartHereScreen, ToolInventoryScreen } from "./ui/screens/SetupScreens";
+import { StartHereScreen } from "./ui/screens/StartHereScreen";
+import { Icon } from "./ui/Icon";
+import { PolicySettingsScreen, ToolInventoryScreen } from "./ui/screens/SetupScreens";
 import { RouteResultsScreen, TaskIntakeScreen } from "./ui/screens/TaskRoutingScreens";
 import { screenDefinitions } from "./ui/screens/screenDefinitions";
 import { useRouteArtifacts } from "./ui/state/useRouteArtifacts";
@@ -11,15 +13,9 @@ import { useImpactCounter } from "./ui/state/useImpactCounter";
 import { useSetupConfiguration } from "./ui/state/useSetupConfiguration";
 import { useTaskRouting } from "./ui/state/useTaskRouting";
 
-const boundaryItems = [
-  "Your browser only",
-  "You choose what to include",
-  "We recommend; you decide",
-  "No hidden AI calls or telemetry",
-];
-
 const browserLocalStore = createLocalStore();
-const guidedAiLabsLogo = "/brand/guided-ai-labs-logo-dark-safe.svg";
+const primary = ["welcome", "tool-inventory", "route-log", "reference"];
+const icons = ["route", "tools", "history", "help"] as const;
 
 type AppProps = {
   store?: LocalStore;
@@ -42,61 +38,55 @@ export function App({ store = browserLocalStore }: AppProps) {
     }
   }, [activeScreenId, routeArtifacts.refresh]);
 
+  function navigate(id: string) {
+    setActiveScreenId(id);
+    document.documentElement.scrollTop = 0;
+    document.getElementById("workspace")?.focus({ preventScroll: true });
+  }
+
+  function tab(id: string) {
+    const screen = screenDefinitions.find((item) => item.id === id)!;
+    const icon = icons[primary.indexOf(id)];
+    return (
+      <button key={id} aria-current={activeScreen.id === id ? "page" : undefined}
+        type="button" onClick={() => navigate(id)}>
+        {icon && <Icon name={icon} />} {screen.label}
+      </button>
+    );
+  }
+
   return (
-    <main className="appShell">
-      <aside className="sideRail" aria-label="AI Task Router sections">
-        <div className="brandBlock">
-          <img alt="Guided AI Labs" className="brandLogo" src={guidedAiLabsLogo} />
-          <div className="brandMeta">
-            <span className="brandName">Guided AI Labs</span>
-          </div>
-          <h1>AI Task Router</h1>
-          <p>A guided aisle map for choosing the right AI path before you paste anything anywhere.</p>
+    <div className="appShell">
+      <header className="masthead">
+        <div>
+          <a className="wordmark" href="https://oldskoolai.com/" target="_blank" rel="noopener noreferrer">
+            <img src={import.meta.env.BASE_URL + "brand/owl.png"} alt="" />OldSkool<span>AI</span>
+          </a>
+          <nav aria-label="Main">{primary.map(tab)}</nav>
         </div>
-
-        <nav className="screenTabs" aria-label="AI Task Router screens">
-          {screenDefinitions.map((screen) => (
-            <button
-              aria-current={screen.id === activeScreen.id ? "page" : undefined}
-              className="screenTab"
-              key={screen.id}
-              onClick={() => setActiveScreenId(screen.id)}
-              type="button"
-            >
-              <span>{screen.label}</span>
-            </button>
-          ))}
-        </nav>
-      </aside>
-
-      <section className="workspace" aria-labelledby="screen-title">
-        <div className="boundaryStrip" aria-label="Product boundary">
-          {boundaryItems.map((item) => (
-            <span key={item}>{item}</span>
-          ))}
-        </div>
-
+      </header>
+      <main id="workspace" className="workspace" tabIndex={-1} aria-labelledby="screen-title">
         {activeScreen.id === "welcome" ? (
-          <StartHereScreen definition={activeScreen} onNavigate={setActiveScreenId} />
+          <StartHereScreen definition={activeScreen} onNavigate={navigate} setup={setup} routing={taskRouting} />
         ) : null}
         {activeScreen.id === "tool-inventory" ? (
           <ToolInventoryScreen
             definition={activeScreen}
-            onNextStep={() => setActiveScreenId("policy-settings")}
+            onNextStep={() => navigate("policy-settings")}
             setup={setup}
           />
         ) : null}
         {activeScreen.id === "policy-settings" ? (
           <PolicySettingsScreen
             definition={activeScreen}
-            onNextStep={() => setActiveScreenId("task-intake")}
+            onNextStep={() => navigate("task-intake")}
             setup={setup}
           />
         ) : null}
         {activeScreen.id === "task-intake" ? (
           <TaskIntakeScreen
             definition={activeScreen}
-            onRouteGenerated={() => setActiveScreenId("route-results")}
+            onRouteGenerated={() => navigate("route-results")}
             routing={taskRouting}
             setup={setup}
           />
@@ -105,8 +95,12 @@ export function App({ store = browserLocalStore }: AppProps) {
           <RouteResultsScreen
             definition={activeScreen}
             impactCounter={impactCounter}
-            onOpenTaskIntake={() => setActiveScreenId("task-intake")}
-            onOpenToolInventory={() => setActiveScreenId("tool-inventory")}
+            onOpenTaskIntake={() => navigate("task-intake")}
+            onOpenPrompts={() => {
+              if (taskRouting.routeResult) routeArtifacts.selectRouteCard(taskRouting.routeResult.routeCard.id);
+              navigate("prompt-package");
+            }}
+            onOpenToolInventory={() => navigate("tool-inventory")}
             routing={taskRouting}
             setup={setup}
           />
@@ -115,25 +109,26 @@ export function App({ store = browserLocalStore }: AppProps) {
           <SavedRouteCardScreen
             artifacts={routeArtifacts}
             definition={activeScreen}
-            onOpenTaskIntake={() => setActiveScreenId("task-intake")}
+            onOpenTaskIntake={() => navigate("task-intake")}
           />
         ) : null}
         {activeScreen.id === "prompt-package" ? (
           <SavedPromptPackageScreen
             artifacts={routeArtifacts}
             definition={activeScreen}
-            onOpenTaskIntake={() => setActiveScreenId("task-intake")}
+            onOpenTaskIntake={() => navigate("task-intake")}
           />
         ) : null}
         {activeScreen.id === "route-log" ? (
           <RouteLogScreen
             definition={activeScreen}
+            impactCounter={impactCounter}
             onImpactChanged={() => void impactCounter.refresh()}
             onOpenRouteCard={(routeCardId) => {
               routeArtifacts.selectRouteCard(routeCardId);
-              setActiveScreenId("route-card");
+              navigate("route-card");
             }}
-            onOpenTaskIntake={() => setActiveScreenId("task-intake")}
+            onOpenTaskIntake={() => navigate("task-intake")}
             store={store}
           />
         ) : null}
@@ -143,7 +138,13 @@ export function App({ store = browserLocalStore }: AppProps) {
           every tab is what catches it.
         */}
         {activeScreen.id === "reference" ? <HelpScreen definition={activeScreen} /> : null}
-      </section>
-    </main>
+      </main>
+      <footer className="footerNav">
+        <span>Guided AI Labs</span>
+        <nav aria-label="Planning and saved work">
+          {screenDefinitions.filter(({ id }) => !primary.includes(id)).map(({ id }) => tab(id))}
+        </nav>
+      </footer>
+    </div>
   );
 }

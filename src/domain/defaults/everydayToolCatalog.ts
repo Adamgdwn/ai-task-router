@@ -85,7 +85,7 @@ const emptyEverydayToolSelection = {
   frequencyId: "not-selected",
 } satisfies EverydayToolSelection;
 
-export const everydayToolCatalogReviewedAt = "2026-07-26T21:30:00-06:00";
+export const everydayToolCatalogReviewedAt = "2026-12-30T07:08:16-06:00";
 
 const capabilityKeys = ["reasoning", "writing", "coding", "research", "packaging"] as const;
 

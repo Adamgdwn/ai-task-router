@@ -51,7 +51,7 @@ async function writeSafeDist(rootDir) {
   await writeFile(
     path.join(distDir, "manifest.webmanifest"),
     JSON.stringify({
-      name: "AI Task Router | Guided AI Labs",
+      name: "AI Task Router | OldSkoolAI",
       short_name: "AI Task Router",
       start_url: "/",
       scope: "/",

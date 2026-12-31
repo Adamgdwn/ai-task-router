@@ -62,7 +62,7 @@ describe("export and import utilities", () => {
 
     expect(routeCardMarkdown).toContain("# Route card: Export fixture");
     expect(routeCardMarkdown).toContain("## Manual Use Boundary");
-    expect(routeCardMarkdown).toContain("The app does not send prompts, call tools, connect accounts, approve output, or execute outside actions.");
+    expect(routeCardMarkdown).toContain("The app does not send these prompts to the recommended tools, connect accounts, approve output, or execute outside actions.");
     expect(routeCardMarkdown).toContain("## Recommended Work Path");
     expect(routeCardMarkdown).toContain("Method: Plan");
     expect(routeCardMarkdown).not.toContain("Method: Plan - Define");

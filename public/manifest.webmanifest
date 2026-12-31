@@ -1,13 +1,13 @@
 {
-  "name": "AI Task Router | Guided AI Labs",
+  "name": "AI Task Router | OldSkoolAI",
   "short_name": "AI Task Router",
   "description": "A local-first decision helper for choosing the right AI path before you paste anything into a tool.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F5F8FA",
-  "theme_color": "#0F1720",
+  "background_color": "#F4F7F9",
+  "theme_color": "#0f1720",
   "orientation": "any",
   "categories": ["productivity", "utilities"],
   "icons": [

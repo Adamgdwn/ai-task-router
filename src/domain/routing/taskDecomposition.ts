@@ -46,7 +46,9 @@ type DeliverableDetector = {
 };
 
 const buildIntentPatterns = [
-  /\b(app|application|tool|tracker|dashboard|prototype|mini app|mini application|code|codebase|software|website|web app)\b/,
+  /\b(build|create|make|develop|implement|ship|design|fix|debug|refactor|program|code)\b.{0,50}\b(app|application|tool|tracker|dashboard|prototype|code|codebase|software|website|web app|script|plugin|component|api|function)\b/,
+  /\bplan (?:a |an |the )?(?:[\w-]+ ){0,3}(app|application|dashboard|prototype|website|web app)\b/,
+  /\b(write|generate|debug|refactor|implement)\b.{0,35}\b(python|javascript|typescript|sql|html|css|code|script|query)\b/,
   /\b(build|create|make|develop|implement|ship)\s+(a |an |the )?(app|application|tool|tracker|dashboard|prototype|mini app|mini application|website|web app|codebase|automation|workflow)\b/,
   /\bautomate\b.*\b(workflow|process|spreadsheet|quote|invoice)\b/,
 ];
@@ -204,7 +206,13 @@ export function taskHasModelSelectionIntent(task: TaskIntake): boolean {
   );
 }
 
+// Explicit instructions about using only supplied material take precedence over keyword hits.
+export function suppliedOnly(text: string) {
+  return /\b(?:(?:no|without|do not|don't|don’t|never|avoid) (?:using |use |search(?:ing)? |browse |check(?:ing)? )?(?:the )?(?:web|internet|browsing|research|outside sources?|external sources?|online sources?)|(?:use|using|from|based on) only (?:the (?:information|sources|data|text|documents|notes|material|provided|attached|supplied)|my|these|what|information|data|supplied|provided)|(?:supplied|provided|attached) (?:sources|documents|material|notes) only)\b/i.test(text);
+}
+
 export function taskNeedsEvidenceCheck(task: TaskIntake): boolean {
+  if (suppliedOnly(task.description)) return false;
   return (
     task.requiresCurrentFacts ||
     task.requiresCitations ||
@@ -219,6 +227,8 @@ export function decomposeTask(task: TaskIntake): TaskDecomposition {
   const seenKinds = new Set<TaskDeliverableKind>();
 
   for (const detector of detectorDefinitions) {
+    if (detector.kind === "build" && !textHasBuildIntent(text)) continue;
+    if (detector.kind === "research" && suppliedOnly(task.description)) continue;
     if (!detector.patterns.some((pattern) => pattern.test(text))) {
       continue;
     }
@@ -524,7 +534,14 @@ function rolesForGenericClause(clause: string): WorkRole[] {
   return ["scope-framing", "plan-synthesis", "prompt-design", "execution", "quality-review"];
 }
 
-function textHasBuildIntent(text: string) {
+export function textHasBuildIntent(text: string) {
+  if (/\b(?:python|javascript|typescript|sql|html|css|bash|php)\b/.test(text) &&
+      /\b(?:debug|error|fix|broken|script|query|implement|code|refactor|exception)\b/.test(text)) return true;
+  if (/\b(?:video|youtube|podcast|voiceover|voice-over|sales call|training|phone|speech|film|commercial|tv|reel|ad|dialogue|screenplay|tiktok)\b/.test(text) &&
+      /\bscripts?\b/.test(text) && !/\b(?:code|debug|automate|refactor|programming)\b/.test(text)) return false;
+  if (/\b(?:job|grant|college|loan|scholarship|school|visa|rental|university) application\b/.test(text)) return false;
+  if (/\b(website|app|product|software) (copy|text|description|review|announcement|content)\b/.test(text) &&
+      !/\b(code|implement|debug|refactor)\b/.test(text)) return false;
   return buildIntentPatterns.some((pattern) => new RegExp(pattern.source, pattern.flags).test(text));
 }
 

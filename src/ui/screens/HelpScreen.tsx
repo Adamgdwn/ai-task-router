@@ -1,3 +1,4 @@
+import { jevEnabled } from "../state/quickRoute";
 import { ScreenHeader } from "./SetupScreens";
 import type { ScreenDefinition } from "./screenDefinitions";
 
@@ -15,8 +16,8 @@ export function HelpScreen({ definition }: { definition: ScreenDefinition }) {
       <ScreenHeader definition={definition} />
 
       <p className="setupBoundaryNote">
-        This app recommends; you decide and you do the work. It never sends your task anywhere, so nothing here can
-        happen without you copying it into a tool yourself.
+        Local routing never sends your task anywhere. You decide what to copy and which tool to use.
+        {jevEnabled && " If you opt in for one public task, TypeSafe Jev receives its description through our server to classify the work and check for evidence needs. Your tool list and saved records stay in this browser. If the check fails or is uncertain, local rules take over."}
       </p>
 
       <section className="plainPromise" aria-labelledby="help-what-heading">
@@ -34,7 +35,7 @@ export function HelpScreen({ definition }: { definition: ScreenDefinition }) {
         <h3 id="help-never-heading">What it will never do</h3>
         <ul>
           <li>Sign in to an AI provider, connect an account, or check whether you really have a paid plan.</li>
-          <li>Call an AI model, send your prompts, or run the task for you.</li>
+          <li>Send a prepared prompt to your tools or run the task for you.</li>
           <li>Read, scan, or upload your files.</li>
           <li>Fetch live prices or live model lists. Every number here comes from reviewed figures stored in the app.</li>
           <li>Track you. There are no analytics, no telemetry, and no tracking cookies.</li>
@@ -91,9 +92,7 @@ export function HelpScreen({ definition }: { definition: ScreenDefinition }) {
         <ul>
           <li>
             <strong>If you paid per token</strong> - what the same steps would come to if every one of them were metered
-            at public API list prices, including steps a plan you already pay for would cover. Each step is priced
-            against the model that step tells you to open, so a thinking pass and a fast execution pass are not charged
-            alike. This is not your bill and not money you saved. It exists because a monthly subscription hides the
+            at public API list prices, including steps a plan you already pay for would cover. Each step uses a representative API price for that kind of work. Your actual model and search fees may differ. This is not your bill and not money you saved. It exists because a monthly subscription hides the
             cost of the choice you just made.
           </li>
           <li>
@@ -125,7 +124,7 @@ export function HelpScreen({ definition }: { definition: ScreenDefinition }) {
             estimates existed are left out rather than counted as zero.
           </li>
           <li>
-            <strong>The three examples on Start Here</strong> - worked examples using published prices and inference
+            <strong>The three worked examples on Task Router</strong> - worked examples using published prices and inference
             figures, shown before you describe anything so the idea is readable up front. They are not your usage. The
             middle one nets out the extra runs a too-small tool causes, which is why it can say that routing everything
             to the cheapest option is not the lesson.
@@ -141,7 +140,7 @@ export function HelpScreen({ definition }: { definition: ScreenDefinition }) {
         <h3 id="help-storage-heading">Where your data lives</h3>
         <ul>
           <li>Your tools, choosing style, saved plans, ratings, and Past Choices are stored in this browser, on this device.</li>
-          <li>Nothing is uploaded, and there is no account to sign in to.</li>
+          <li>Saved records stay local. The router does not require a sign-in.</li>
           <li>Another browser, another device, or a private window will not see any of it.</li>
           <li>Clearing your site data deletes it, and there is no copy anywhere else. Export a Decision Card first if you want to keep it.</li>
         </ul>

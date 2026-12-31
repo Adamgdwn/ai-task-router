@@ -80,6 +80,8 @@ const allowedBuildUrlPrefixes = [
   "https://api-docs.deepseek.com/quick_start/pricing",
   "https://arxiv.org/html/2505.09598v1",
   "https://claude.com/pricing",
+  "https://oldskoolai.com/",
+  "https://platform.claude.com/docs/en/about-claude/pricing",
   "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
   "https://developers.openai.com/api/docs/pricing",
   "https://docs.perplexity.ai/docs/getting-started/pricing",
@@ -238,7 +240,7 @@ async function validateManifest(distDir, findings) {
   }
 
   const expectedFields = [
-    ["name", "AI Task Router | Guided AI Labs"],
+    ["name", "AI Task Router | OldSkoolAI"],
     ["short_name", "AI Task Router"],
     ["start_url", "/"],
     ["scope", "/"],

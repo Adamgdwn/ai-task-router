@@ -226,10 +226,10 @@ describe("route card generator", () => {
     expect(visibleStageHelpers.size).toBeGreaterThanOrEqual(3);
     expect(frameStage).toMatchObject({
       label: "Build the scope and working brief",
-      recommendedModelLabel: expect.stringContaining("Perplexity Sonar"),
+      recommendedModelLabel: expect.stringContaining("Perplexity Search"),
     });
     expect(frameStage?.workItems[0]).toMatchObject({
-      modeLabel: expect.stringContaining("Perplexity Sonar"),
+      modeLabel: expect.stringContaining("Perplexity Search"),
       selectionReasons: expect.arrayContaining([
         expect.stringContaining("current facts"),
       ]),
@@ -237,7 +237,7 @@ describe("route card generator", () => {
     });
     expect(createStage).toMatchObject({
       label: "Build the master prompt",
-      recommendedModelLabel: expect.stringContaining("highest GPT-5.5 Thinking level"),
+      recommendedModelLabel: expect.stringContaining("highest GPT-6 Luna thinking level"),
     });
     expect(createStage?.recommendedModelLabel).not.toContain("Instant first");
     expect(createStage?.recommendedModelLabel).not.toContain("usually GPT-5.5 Thinking Medium");
@@ -245,8 +245,8 @@ describe("route card generator", () => {
     expect(createStage?.workItems).toHaveLength(1);
     expect(createStage?.workItems[0]).toMatchObject({
       label: "Build one master prompt",
-      recommendedModelLabel: expect.stringContaining("highest GPT-5.5 Thinking level"),
-      modeLabel: expect.stringContaining("highest GPT-5.5 Thinking level"),
+      recommendedModelLabel: expect.stringContaining("highest GPT-6 Luna thinking level"),
+      modeLabel: expect.stringContaining("highest GPT-6 Luna thinking level"),
       upgradeTrigger: expect.stringContaining("Upgrade the prompt-design helper only if"),
     });
     expect(createStage?.workItems[0]?.modeLabel).not.toContain("usually GPT-5.5 Thinking Medium");
@@ -258,7 +258,7 @@ describe("route card generator", () => {
     expect(createStage?.reviewChecks[0]).toContain("Ready to move on");
     expect(packageStage).toMatchObject({
       label: "Run the build-plan prompt",
-      recommendedModelLabel: expect.stringContaining("execution GPT-5.5 Instant"),
+      recommendedModelLabel: expect.stringContaining("execution GPT-6 Luna on Instant"),
     });
     expect(packageStage?.workItems.map((item) => item.label)).toEqual(
       expect.arrayContaining([
@@ -272,7 +272,7 @@ describe("route card generator", () => {
     expect(packageStage?.workItems).toHaveLength(5);
     for (const item of packageStage?.workItems ?? []) {
       expect(item).toMatchObject({
-        recommendedModelLabel: expect.stringContaining("GPT-5.5 Instant"),
+        recommendedModelLabel: expect.stringContaining("GPT-6 Luna on Instant"),
         modeLabel: expect.stringContaining("Instant"),
         upgradeTrigger: expect.stringContaining("Upgrade execution only if"),
       });
@@ -336,12 +336,12 @@ describe("route card generator", () => {
 
     expectValidRouteCard(card);
     expect(card.recommendedOptionId).toBe("route-task-card-lean-chatgpt-build-lean");
-    expect(createStage?.recommendedModelLabel).toContain("highest GPT-5.5 Thinking level");
-    expect(createStage?.recommendedModelLabel).toContain("not Medium by default");
+    expect(createStage?.recommendedModelLabel).toContain("highest GPT-6 Luna thinking level");
+    expect(createStage?.recommendedModelLabel).not.toContain("Medium");
     expect(createStage?.recommendedModelLabel).not.toContain("You first");
     expect(createStage?.actions.join(" ")).not.toContain("best model to execute the mini application");
     expect(createStage?.actions).toHaveLength(1);
-    expect(packageStage?.recommendedModelLabel).toContain("GPT-5.5 Instant");
+    expect(packageStage?.recommendedModelLabel).toContain("GPT-6 Luna on Instant");
     expect(packageStage?.recommendedModelLabel).not.toContain("You first");
   });
 
@@ -450,9 +450,9 @@ describe("route card generator", () => {
     const packageStage = card.stageGuidance.find((stage) => stage.stage === "package");
 
     expectValidRouteCard(card);
-    expect(frameStage?.recommendedModelLabel).toContain("Perplexity Sonar");
-    expect(createStage?.recommendedModelLabel).toContain("Grok 4.3 with reasoning high");
-    expect(packageStage?.recommendedModelLabel).toContain("execution Grok Build 0.1");
+    expect(frameStage?.recommendedModelLabel).toContain("Perplexity Search");
+    expect(createStage?.recommendedModelLabel).toContain("Grok 4.7 with higher reasoning");
+    expect(packageStage?.recommendedModelLabel).toContain("execution Grok 4.7 for coding");
     expect(`${createStage?.recommendedModelLabel} ${packageStage?.recommendedModelLabel}`).not.toContain("best available model");
   });
 

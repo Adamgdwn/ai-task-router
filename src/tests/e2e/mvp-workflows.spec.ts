@@ -41,18 +41,18 @@ test("fixture task suite covers the MVP routing scenarios", () => {
 test("first-run setup stays guided and has no standalone include or execution workflow", async ({ page }) => {
   await openApp(page);
 
-  await expect(page.getByRole("heading", { name: "Start Here", level: 2 })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose my tools" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pick how to choose" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Describe my task" })).toBeVisible();
-  await expect(page.getByText("Your browser only")).toBeVisible();
-  await expect(page.getByText("No hidden AI calls or telemetry")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI Task Router", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Manage tools" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Adjust recommendation priorities" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Advanced options" })).toBeVisible();
+  await expect(page.getByText(/Your task stays in this browser/)).toBeVisible();
+  await expect(page.getByText("Private by default")).toBeVisible();
   await expect(page.getByText(/uses your browser storage to remember your AI tools/)).toBeVisible();
   // The whole case for routing used to arrive only after a task was described, so a visitor who
   // never described one learned nothing. These three worked examples are that case, before the
   // decision, and the middle one has to survive: an app that only says "smaller is cheaper" teaches
   // people to route everything to the smallest tool and re-run half of it.
-  await expect(page.getByRole("heading", { name: "Why which tool you pick matters" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Why your choice matters" })).toBeVisible();
   await expect(page.getByText("Smaller is not automatically better.")).toBeVisible();
   await expect(page.getByText(/10-watt LED bulb/).first()).toBeVisible();
   await page.getByRole("button", { name: "Learn more" }).click();
@@ -228,11 +228,6 @@ test("task intake routes, saves, prepares exports, and records feedback without 
 
   await page.getByRole("button", { name: "Accept selected route and save prompts" }).click();
   await expect(page.getByText("Selected route, decision card, prompts, and followed-choice impact saved on this device.")).toBeVisible();
-  await expect(page.getByText("1 accepted or edited choice counted on this device.")).toBeVisible();
-  // The lean/balanced/premium split was computed and discarded before this; it is the only surface
-  // that answers "am I always reaching for the heaviest option?"
-  await expect(page.locator("dt").filter({ hasText: "Which routes you followed" })).toBeVisible();
-
   await page.getByRole("button", { name: "Decision Card", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Route card: Draft public-facing copy" })).toBeVisible();
   await expect(page.getByLabel("Prepared route card Markdown")).toContainText("# Route card: Draft public-facing copy");
@@ -258,6 +253,11 @@ test("task intake routes, saves, prepares exports, and records feedback without 
   // now carries what the choice would cost metered and what the heaviest option offered would have.
   await expect(page.locator("dt").filter({ hasText: "If this run were metered" }).first()).toBeVisible();
   await expect(page.locator("dt").filter({ hasText: "Against the heaviest offered" }).first()).toBeVisible();
+  await expect(page.getByText("1 accepted or edited choice counted on this device.")).toBeVisible();
+  // The lean/balanced/premium split was computed and discarded before this; it is the only surface
+  // that answers "am I always reaching for the heaviest option?"
+  await expect(page.locator("dt").filter({ hasText: "Which routes you followed" })).toBeVisible();
+
   await expect(page.getByRole("heading", { name: "How you have been choosing" })).toBeVisible();
   await expect(page.getByText(/Across \d+ followed choices? where something heavier was also on offer/)).toBeVisible();
   await page.getByRole("combobox", { name: "What happened?" }).selectOption("edited");
@@ -385,11 +385,11 @@ test("the same tools choose reasoning for a structured plan and fast mode for a 
   await expect(page.getByRole("heading", { name: "Best Options", level: 2 })).toBeVisible();
   await expect(page.getByText(/The request has moderate reasoning demand/).first()).toBeVisible();
   await expect(workPath.getByRole("heading", { name: "Build the scope and working brief" })).toBeVisible();
-  await expect(workPath.getByText(/Perplexity Sonar for scope framing/).first()).toBeVisible();
+  await expect(workPath.getByText(/Perplexity Search for scope framing/).first()).toBeVisible();
   await expect(workPath.getByRole("heading", { name: "Synthesize the working plan" })).toBeVisible();
   await expect(
     workPath.getByText(
-      /highest GPT-5\.5 Thinking level your Go picker offers for the reasoning-heavy planning pass/,
+      /highest GPT-6 Luna thinking level your picker offers for the reasoning-heavy planning pass/,
     ).first(),
   ).toBeVisible();
   await expect(workPath.getByRole("heading", { name: "Choose the first action" })).toBeVisible();
@@ -408,7 +408,7 @@ test("the same tools choose reasoning for a structured plan and fast mode for a 
   await page.getByRole("button", { name: "Show me my best options" }).click();
 
   await expect(page.getByText(/The request has light reasoning demand/).first()).toBeVisible();
-  await expect(page.locator(".stageGuidanceSection").getByText(/GPT-5\.5 Instant for direct execution/).first()).toBeVisible();
+  await expect(page.locator(".stageGuidanceSection").getByText(/GPT-6 Luna on Instant for direct execution/).first()).toBeVisible();
   expect(browserErrors).toEqual([]);
 });
 
@@ -418,7 +418,7 @@ test("corrected screens do not overflow on a narrow viewport", async ({ page }) 
 
   // Start Here now carries figures on a screen that used to hold only short prose, and this test
   // was the one place a phone-width layout gets checked at all.
-  await expect(page.getByRole("heading", { name: "Why which tool you pick matters" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Why your choice matters" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
   await page.getByRole("button", { name: "My AI Tools", exact: true }).click();
@@ -433,8 +433,14 @@ test("corrected screens do not overflow on a narrow viewport", async ({ page }) 
 });
 
 async function openApp(page: Page) {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Start Here", level: 2 })).toBeVisible();
+  const hosted = process.env.PLAYWRIGHT_BASE_URL;
+  if (hosted && new URL(hosted).hostname === "oldskoolai.com") {
+    await page.context().addCookies([{ url: new URL(hosted).origin, name: "osai_diagnostic", value: "1" }]);
+    await page.route("**/cdn-cgi/rum*", (route) => route.abort());
+  }
+  // The hosted app shares its origin with the training site, whose root is a different page.
+  await page.goto(hosted ?? "/");
+  await expect(page.getByRole("heading", { name: "AI Task Router", level: 1 })).toBeVisible();
   await waitForLocalConfiguration(page);
 }
 
@@ -442,7 +448,7 @@ async function openAppWithRouteReadyModels(page: Page) {
   await openApp(page);
   await replaceIndexedDbRecords(page, "modelInventory", routeReadyModels);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Start Here", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI Task Router", level: 1 })).toBeVisible();
 }
 
 async function waitForLocalConfiguration(page: Page) {
@@ -547,3 +553,103 @@ async function expectNoExecutionControls(page: Page) {
   await expect(page.getByRole("button", { name: forbiddenControlName })).toHaveCount(0);
   await expect(page.getByRole("link", { name: forbiddenControlName })).toHaveCount(0);
 }
+
+test("quick route uses a free fast mode, copies before saving and respects a restricted reroute", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") requests.push(request.url());
+  });
+  await openApp(page);
+  await page.setViewportSize({ width: 390, height: 850 });
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await click("Find my best match");
+  await expect(page.getByRole("alert")).toContainText("Describe a task");
+  await click("Rewrite an email");
+  await click("Find my best match");
+  await expect(page.getByRole("alert")).toContainText("Pick at least one");
+  await click("ChatGPT");
+  await expect(page.getByLabel("ChatGPT plan")).toHaveValue("basic");
+  await click("Find my best match");
+  await expect(page.locator(".firstStep")).toContainText("Start with ChatGPT");
+  await expect(page.locator(".firstStep")).toContainText("Instant");
+  await click("Copy first prompt");
+  await expect(page.getByText("Prompt copied")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("under 100 words");
+  await expectNoHorizontalOverflow(page);
+  await click("Task Router");
+  await click("Compare products");
+  await click("Perplexity");
+  await click("Find my best match");
+  await expect(page.locator(".firstStep")).toContainText("Start with Perplexity");
+  await expect(page.locator(".starterPrompt")).toContainText("source links");
+  await click("Task Router");
+  await click("Rewrite an email");
+  await click("Find my best match");
+  await expect(page.locator(".firstStep")).toContainText("Start with ChatGPT");
+  await click("Task Router");
+  await page.locator("#privacy").selectOption("highly restricted");
+  await click("Find my best match");
+  await expect(page.locator(".firstStep")).toContainText("manual review");
+  await expect(page.getByRole("button", { name: "Copy first prompt" })).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
+test("quick route supports saving only the chosen plan and reopening its prompts", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "ChatGPT", exact: true }).click();
+  await page.getByLabel("ChatGPT plan").selectOption("plus");
+  await page.getByRole("button", { name: "Remember these choices on this device" }).click();
+  await expect(page.getByText("Your choices were saved on this device.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("ChatGPT plan")).toHaveValue("plus");
+  await page.getByRole("button", { name: "Plan a project" }).click();
+  await page.getByRole("button", { name: "Find my best match" }).click();
+  await page.locator(".optionSwitch").getByRole("button", { name: /Lean route/ }).click();
+  await expect(page.locator(".saveRoutePanel strong")).toHaveText("Lean route");
+  await page.getByRole("button", { name: "Accept selected route and save prompts" }).click();
+  await page.getByRole("button", { name: "Open saved prompts" }).click();
+  await expect(page.getByRole("heading", { name: /Prompt package: Plan a four-week/ })).toBeVisible();
+});
+
+test("one free tool handles planning, current facts and a source-limited rewrite in sequence", async ({ page }) => {
+  await openApp(page);
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await click("ChatGPT");
+  for (const [task, check] of [
+    ["Plan a community fundraiser with owners, dependencies and a timeline.", /usable plan/i],
+    ["Find current government grants for small businesses.", /web search/i],
+    ["Rewrite this report. Use only the sources I provide. No outside research.", /do not search the web/i],
+    ["Write a YouTube script on growing herbs.", /produce the requested output directly/i],
+  ] as const) {
+    await page.locator("#task").fill(task);
+    await click("Find my best match");
+    await expect(page.locator(".firstStep h3")).toHaveText("Start with ChatGPT");
+    await expect(page.locator(".starterPrompt")).toContainText(check);
+    await click("Task Router");
+  }
+});
+
+test("clarifies empty requests and flags likely personal records before copying", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "Claude", exact: true }).click();
+  for (const text of ["???", "Can you help?", "Review these private payroll records."]) {
+    await page.locator("#task").fill(text);
+    await page.getByRole("button", { name: "Find my best match" }).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator(".starterPrompt")).toHaveCount(0);
+  }
+  await page.locator("#privacy").selectOption("highly restricted");
+  await page.getByRole("button", { name: "Find my best match" }).click();
+  await expect(page.locator(".firstStep")).toContainText("manual review");
+  await expect(page.locator(".starterPrompt")).toHaveCount(0);
+});
+
+test("a single search assistant can help with a simple public rewrite", async ({ page }) => {
+  await openApp(page);
+  for (const name of ["Perplexity", "Rewrite an email", "Find my best match"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await expect(page.locator(".firstStep h3")).toHaveText("Start with Perplexity");
+  await expect(page.locator(".starterPrompt")).toContainText("Do not search the web");
+});

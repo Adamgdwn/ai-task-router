@@ -90,7 +90,7 @@ export type RangeEstimate = {
   high: number;
 };
 
-export const impactCatalogReviewedAt = "2026-07-26T21:30:00-06:00";
+export const impactCatalogReviewedAt = "2026-12-30T07:08:16-06:00";
 
 export const defaultHundredThousandTokenRun = {
   inputTokens: 75_000,
@@ -107,7 +107,7 @@ export const pricingSources = [
   {
     id: "anthropic-pricing-2026-07-05",
     label: "Claude by Anthropic plans and API pricing",
-    url: "https://claude.com/pricing",
+    url: "https://platform.claude.com/docs/en/about-claude/pricing",
     reviewedAt: impactCatalogReviewedAt,
   },
   {
@@ -142,23 +142,24 @@ export const pricingSources = [
   },
 ] satisfies PricingSource[];
 
+// Keep existing anchor IDs for saved cards. Search plans use explicit proxy rates.
 export const modelPricingAnchors = [
-  anchor("openai-low-cost-text-anchor", "OpenAI", "low-cost text API anchor", "openai-pricing-2026-07-05", 0.2, 1.25, 0.02),
-  anchor("openai-premium-text-anchor", "OpenAI", "premium text API anchor", "openai-pricing-2026-07-05", 5, 30, 0.5),
-  anchor("openai-frontier-reasoning-anchor", "OpenAI", "frontier reasoning API anchor", "openai-pricing-2026-07-05", 30, 180),
-  anchor("anthropic-low-cost-text-anchor", "Anthropic", "low-cost text API anchor", "anthropic-pricing-2026-07-05", 1, 5, 0.1),
-  anchor("anthropic-premium-text-anchor", "Anthropic", "premium text API anchor", "anthropic-pricing-2026-07-05", 2, 10, 0.2),
-  anchor("anthropic-frontier-text-anchor", "Anthropic", "frontier text API anchor", "anthropic-pricing-2026-07-05", 5, 25, 0.5),
-  anchor("anthropic-highest-cost-anchor", "Anthropic", "highest-cost text API anchor", "anthropic-pricing-2026-07-05", 10, 50, 1),
-  anchor("google-low-cost-text-anchor", "Google", "low-cost text API anchor", "google-gemini-pricing-2026-07-05", 0.3, 2.5, 0.03),
-  anchor("google-premium-text-anchor", "Google", "premium text API anchor", "google-gemini-pricing-2026-07-05", 2, 12, 0.2),
-  anchor("perplexity-sonar", "Perplexity", "Sonar", "perplexity-pricing-2026-07-05", 1, 1),
-  anchor("perplexity-sonar-pro", "Perplexity", "Sonar Pro", "perplexity-pricing-2026-07-05", 3, 15),
-  anchor("xai-low-cost-text-anchor", "xAI", "low-cost text API anchor", "xai-pricing-2026-07-05", 1, 2),
-  anchor("xai-premium-text-anchor", "xAI", "premium text API anchor", "xai-pricing-2026-07-05", 2, 6),
-  anchor("mistral-large", "Mistral AI", "Mistral Large", "mistral-pricing-2026-07-05", 2, 6),
-  anchor("deepseek-low-cost-text-anchor", "DeepSeek", "low-cost text API anchor", "deepseek-pricing-2026-07-05", 0.14, 0.28, 0.0028),
-  anchor("deepseek-premium-text-anchor", "DeepSeek", "premium text API anchor", "deepseek-pricing-2026-07-05", 0.435, 0.87, 0.003625),
+  anchor("openai-low-cost-text-anchor", "OpenAI", "GPT-6 Luna", "openai-pricing-2026-07-05", 0.1, 0.5, 0.01),
+  anchor("openai-premium-text-anchor", "OpenAI", "GPT-6.2 Sol", "openai-pricing-2026-07-05", 2, 10, 0.1),
+  anchor("openai-frontier-reasoning-anchor", "OpenAI", "GPT-6.3 Astra", "openai-pricing-2026-07-05", 8, 40, 0.4),
+  anchor("anthropic-low-cost-text-anchor", "Anthropic", "Claude Haiku 5.5", "anthropic-pricing-2026-07-05", 0.1, 0.5, 0.01),
+  anchor("anthropic-premium-text-anchor", "Anthropic", "Claude Sonnet 5.6", "anthropic-pricing-2026-07-05", 2, 10, 0.1),
+  anchor("anthropic-frontier-text-anchor", "Anthropic", "Claude Opus 5.6", "anthropic-pricing-2026-07-05", 4, 20, 0.2),
+  anchor("anthropic-highest-cost-anchor", "Anthropic", "Claude Fable 5.2", "anthropic-pricing-2026-07-05", 8, 40, 0.2),
+  anchor("google-low-cost-text-anchor", "Google", "Gemini Helium", "google-gemini-pricing-2026-07-05", 1.5, 7.5, 0.075),
+  anchor("google-premium-text-anchor", "Google", "Gemini Neon", "google-gemini-pricing-2026-07-05", 3, 15, 0.15),
+  anchor("perplexity-sonar", "Perplexity", "Search proxy (GPT-6 Luna, excludes search fees)", "openai-pricing-2026-07-05", 0.1, 0.5, 0.01),
+  anchor("perplexity-sonar-pro", "Perplexity", "Pro Search proxy (GPT-6.2 Sol, excludes search fees)", "openai-pricing-2026-07-05", 2, 10, 0.1),
+  anchor("xai-low-cost-text-anchor", "xAI", "Grok 4.7", "xai-pricing-2026-07-05", 2, 6),
+  anchor("xai-premium-text-anchor", "xAI", "Grok 4.7", "xai-pricing-2026-07-05", 2, 6),
+  anchor("mistral-large", "Mistral AI", "Mistral Large", "mistral-pricing-2026-07-05", 0.5, 1.5),
+  anchor("deepseek-low-cost-text-anchor", "DeepSeek", "DeepSeek Flash (peak)", "deepseek-pricing-2026-07-05", 0.3, 1.2, 0.006),
+  anchor("deepseek-premium-text-anchor", "DeepSeek", "DeepSeek V4 Pro (peak)", "deepseek-pricing-2026-07-05", 1.32, 3.96, 0.044),
 ] satisfies ModelPricingAnchor[];
 
 export const energySources = [
@@ -166,13 +167,13 @@ export const energySources = [
     id: "google-ai-impact-2026-07-05",
     label: "Google Cloud AI inference impact measurement",
     url: "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-    reviewedAt: impactCatalogReviewedAt,
+    reviewedAt: "2026-07-26T21:30:00-06:00",
   },
   {
     id: "how-hungry-is-ai-2026-07-05",
     label: "How Hungry is AI?",
     url: "https://arxiv.org/html/2505.09598v1",
-    reviewedAt: impactCatalogReviewedAt,
+    reviewedAt: "2026-07-26T21:30:00-06:00",
   },
 ] satisfies EnergySource[];
 

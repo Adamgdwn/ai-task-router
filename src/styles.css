@@ -1,18 +1,19 @@
 :root {
   --brand-navy: #0f1720;
-  --brand-teal: #0b82a6;
-  --brand-teal-bright: #11a1c2;
+  --brand-blue: #0b82a6;
+  --brand-strong: #075f78;
+  --blue-tint: #e6f4fb;
+  --brand-teal: var(--brand-strong);
+  --brand-teal-bright: var(--brand-blue);
   --brand-cloud: #e8edf2;
-  --app-bg: #f5f8fa;
-  --app-bg-warm: #fbfaf7;
-  --app-ink: #101820;
-  --muted-ink: #53616c;
-  --line: #d9e3e9;
+  --app-bg: #f4f7f9;
+  --app-bg-warm: #f9fcfd;
+  --app-ink: #0f1720;
+  --muted-ink: #4a5865;
+  --line: #d5dee4;
   --line-strong: #b8c8d2;
   --panel: #ffffff;
   --panel-soft: #f8fbfc;
-  --rail-muted: #b9c9d3;
-  --rail-line: #243442;
   --review-amber: #b8894b;
   --risk-rose: #94505d;
   color: var(--app-ink);
@@ -90,127 +91,8 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 button:focus-visible {
-  outline: 3px solid rgba(17, 161, 194, 0.28);
+  outline: 3px solid #235fb8;
   outline-offset: 2px;
-}
-
-.appShell {
-  background: var(--app-bg);
-  display: grid;
-  grid-template-columns: minmax(280px, 332px) minmax(0, 1fr);
-  min-height: 100vh;
-}
-
-.sideRail {
-  background: var(--brand-navy);
-  border-right: 1px solid var(--rail-line);
-  color: #fbfdff;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 24px 20px;
-}
-
-.brandBlock {
-  border-bottom: 1px solid var(--rail-line);
-  display: grid;
-  gap: 12px;
-  padding-bottom: 20px;
-}
-
-.brandLogo {
-  height: auto;
-  margin-left: -8px;
-  width: min(232px, 100%);
-}
-
-.brandMeta {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.brandName {
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1.2;
-}
-
-.brandBlock h1 {
-  color: #ffffff;
-  font-size: 2rem;
-  line-height: 1.05;
-  margin: 0;
-}
-
-.brandBlock p {
-  color: var(--rail-muted);
-  line-height: 1.5;
-  margin: 0;
-}
-
-.screenTabs {
-  display: grid;
-  gap: 6px;
-}
-
-.screenTab {
-  align-items: center;
-  background: transparent;
-  border-color: transparent;
-  color: #edf6fa;
-  display: flex;
-  min-height: 42px;
-  padding: 9px 12px;
-  text-align: left;
-}
-
-.screenTab span {
-  overflow-wrap: anywhere;
-}
-
-.screenTab:hover,
-.screenTab:focus-visible {
-  background: rgba(232, 237, 242, 0.08);
-  border-color: rgba(17, 161, 194, 0.58);
-  outline: none;
-}
-
-.screenTab[aria-current="page"] {
-  background: #f7fbfd;
-  border-color: #f7fbfd;
-  box-shadow: inset 4px 0 0 var(--brand-teal-bright);
-  color: var(--brand-navy);
-}
-
-.workspace {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 24px;
-  min-width: 0;
-  padding: 28px;
-}
-
-.boundaryStrip {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.boundaryStrip span {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--brand-teal);
-  border-radius: 6px;
-  box-shadow: 0 8px 22px rgba(15, 23, 32, 0.05);
-  color: #243442;
-  font-size: 0.88rem;
-  min-height: 46px;
-  overflow-wrap: anywhere;
-  padding: 10px 12px;
 }
 
 .screenPanel {
@@ -245,20 +127,10 @@ button:focus-visible {
   max-width: 860px;
 }
 
-.pathPanel {
-  gap: 20px;
-}
-
-.marketPath {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .browserStorageNotice {
   align-items: start;
-  background: #eef8fb;
-  border: 1px solid #cdeaf2;
+  background: #eaf5fb;
+  border: 1px solid #c8deed;
   border-left: 4px solid var(--brand-teal-bright);
   border-radius: 8px;
   display: grid;
@@ -308,19 +180,19 @@ button:focus-visible {
 
 .browserStorageActions button:hover,
 .browserStorageActions button:focus-visible {
-  background: #096f8e;
-  border-color: #096f8e;
+  background: #104965;
+  border-color: #104965;
 }
 
 .browserStorageActions .secondaryActionButton:hover,
 .browserStorageActions .secondaryActionButton:focus-visible {
-  background: #f7fbfd;
+  background: #f5faff;
   border-color: var(--brand-teal-bright);
   color: var(--brand-navy);
 }
 
 .browserStorageDetails {
-  border-top: 1px solid #cdeaf2;
+  border-top: 1px solid #c8deed;
   grid-column: 1 / -1;
   padding-top: 10px;
 }
@@ -382,19 +254,19 @@ button:focus-visible {
 
 .pathStep button:hover,
 .pathStep button:focus-visible {
-  background: #096f8e;
-  border-color: #096f8e;
+  background: #104965;
+  border-color: #104965;
 }
 
 .pwaInstallStep {
-  border-color: #cdeaf2;
+  border-color: #c8deed;
   box-shadow:
     inset 0 3px 0 var(--brand-teal-bright),
     0 12px 26px rgba(15, 23, 32, 0.06);
 }
 
 .pwaInstallStatus {
-  background: #f7fbfd;
+  background: #f5faff;
   border: 1px solid #dbe7ee;
   border-radius: 6px;
   font-size: 0.88rem;
@@ -538,8 +410,8 @@ button:focus-visible {
 
 .setupActions button:last-child:hover:not(:disabled),
 .setupActions button:last-child:focus-visible:not(:disabled) {
-  background: #096f8e;
-  border-color: #096f8e;
+  background: #104965;
+  border-color: #104965;
 }
 
 .setupAlert {
@@ -633,8 +505,8 @@ button:focus-visible {
 }
 
 .setupBoundaryNote {
-  background: #eef8fb;
-  border: 1px solid #cdeaf2;
+  background: #eaf5fb;
+  border: 1px solid #c8deed;
   border-left: 4px solid var(--brand-teal-bright);
   border-radius: 6px;
   color: #334b5a;
@@ -724,8 +596,8 @@ button:focus-visible {
 
 .addToolButton:hover:not(:disabled),
 .addToolButton:focus-visible:not(:disabled) {
-  background: #096f8e;
-  border-color: #096f8e;
+  background: #104965;
+  border-color: #104965;
 }
 
 .saveToolChoicesButton {
@@ -737,7 +609,7 @@ button:focus-visible {
 
 .saveToolChoicesButton:hover:not(:disabled),
 .saveToolChoicesButton:focus-visible:not(:disabled) {
-  background: #eef8fb;
+  background: #eaf5fb;
 }
 
 .nextStepButton {
@@ -764,7 +636,7 @@ button:focus-visible {
 
 .removeToolButton:hover,
 .removeToolButton:focus-visible {
-  background: #eef8fb;
+  background: #eaf5fb;
   border-color: var(--brand-teal);
   color: var(--brand-navy);
 }
@@ -890,7 +762,7 @@ button:focus-visible {
 }
 
 .choiceCardOption:has(input:checked) {
-  background: #eef8fb;
+  background: #eaf5fb;
   border-color: var(--brand-teal);
   box-shadow: inset 0 -3px 0 var(--brand-teal-bright);
 }
@@ -919,7 +791,7 @@ button:focus-visible {
 }
 
 .policyPlainSummary {
-  background: #f7fbfd;
+  background: #f5faff;
   border: 1px solid #dbe7ee;
   border-radius: 6px;
   color: #334b5a;
@@ -1044,7 +916,7 @@ button:focus-visible {
 }
 
 .taskShortcutGrid .selectedShortcut {
-  background: #eef8fb;
+  background: #eaf5fb;
   border-color: var(--brand-teal);
   box-shadow: inset 0 -3px 0 var(--brand-teal-bright);
 }
@@ -1142,7 +1014,7 @@ button:focus-visible {
 
 .sourceChoiceGrid label:has(input:checked),
 .sourceChoiceGrid .selectedSourceChoice {
-  background: #eef8fb;
+  background: #eaf5fb;
   border-color: var(--brand-teal);
   box-shadow: inset 0 -3px 0 var(--brand-teal-bright);
 }
@@ -1195,8 +1067,8 @@ button:focus-visible {
 .saveRoutePanel button:focus-visible:not(:disabled),
 .emptyResultsState button:hover:not(:disabled),
 .emptyResultsState button:focus-visible:not(:disabled) {
-  background: #096f8e;
-  border-color: #096f8e;
+  background: #104965;
+  border-color: #104965;
 }
 
 .routingActions span,
@@ -1289,7 +1161,7 @@ button:focus-visible {
 
 .stageGuidanceItem {
   --stage-accent: var(--brand-teal);
-  --stage-accent-end: #12a5a0;
+  --stage-accent-end: #288bbf;
   --stage-tint: #f7fcfd;
   background: var(--panel);
   background:
@@ -1319,20 +1191,20 @@ button:focus-visible {
 
 .stage-frame {
   --stage-accent: #087fa0;
-  --stage-accent-end: #12a5a0;
+  --stage-accent-end: #288bbf;
   --stage-tint: #f1fbfd;
 }
 
 .stage-gather {
-  --stage-accent: #0a9185;
-  --stage-accent-end: #5fac61;
-  --stage-tint: #f1fbf7;
+  --stage-accent: #2072a6;
+  --stage-accent-end: #4271c8;
+  --stage-tint: #f1f8ff;
 }
 
 .stage-create {
-  --stage-accent: #3b9953;
-  --stage-accent-end: #b8992f;
-  --stage-tint: #f7fbf2;
+  --stage-accent: #3c62ae;
+  --stage-accent-end: #7762a5;
+  --stage-tint: #f6f6ff;
 }
 
 .stage-package {
@@ -1559,8 +1431,8 @@ button:focus-visible {
 }
 
 .stageGuidanceList dd {
-  background: #eef8fb;
-  border: 1px solid #cdeaf2;
+  background: #eaf5fb;
+  border: 1px solid #c8deed;
   border-radius: 6px;
   color: var(--brand-navy);
   display: inline-block;
@@ -1610,8 +1482,8 @@ button:focus-visible {
 
 .impactCaveat,
 .impactRouteNote {
-  background: #eef8fb;
-  border: 1px solid #cdeaf2;
+  background: #eaf5fb;
+  border: 1px solid #c8deed;
   border-left: 4px solid var(--brand-teal-bright);
   border-radius: 6px;
   padding: 10px 12px;
@@ -1717,7 +1589,7 @@ button:focus-visible {
 
 /* Secondary to the route figure above: same shape, lighter rule, smaller number. */
 .impactExampleGrid div {
-  border-left-color: #cdeaf2;
+  border-left-color: #c8deed;
 }
 
 .impactMetricGrid dt,
@@ -1853,8 +1725,8 @@ button:focus-visible {
 }
 
 .toolkitBoundaryNote {
-  background: #eef8fb;
-  border: 1px solid #cdeaf2;
+  background: #eaf5fb;
+  border: 1px solid #c8deed;
   border-left: 4px solid var(--brand-teal-bright);
   border-radius: 6px;
   padding: 10px 12px;
@@ -1868,7 +1740,7 @@ button:focus-visible {
 }
 
 .routeTrustPanel {
-  background: #f7fbfd;
+  background: #f5faff;
   border: 1px solid #dbe7ee;
   border-left: 4px solid var(--brand-teal);
   border-radius: 8px;
@@ -2087,7 +1959,7 @@ button:focus-visible {
 }
 
 .routeHundredUseTotals div {
-  background: #f7fbfd;
+  background: #f5faff;
   border: 1px solid #dbe7ee;
   border-radius: 6px;
   display: grid;
@@ -2163,7 +2035,7 @@ button:focus-visible {
 }
 
 .recommendedRouteCard .routeCardHeader span {
-  background: #eef8fb;
+  background: #eaf5fb;
   border-color: var(--brand-teal);
   color: var(--brand-navy);
 }
@@ -2222,7 +2094,7 @@ button:focus-visible {
 
 .routeSelectButton:hover:not(:disabled),
 .routeSelectButton:focus-visible:not(:disabled) {
-  background: #eef8fb;
+  background: #eaf5fb;
   border-color: var(--brand-teal);
 }
 
@@ -2233,7 +2105,7 @@ button:focus-visible {
 }
 
 .routeSavingsDetail {
-  background: #f7fbfd;
+  background: #f5faff;
   border: 1px solid #dbe7ee;
   border-radius: 6px;
   display: grid;
@@ -2442,8 +2314,8 @@ button:focus-visible {
 
 .artifactActions a:hover,
 .artifactActions a:focus-visible {
-  background: #096f8e;
-  border-color: #096f8e;
+  background: #104965;
+  border-color: #104965;
 }
 
 .localExportPanel > span {
@@ -2732,8 +2604,8 @@ button:focus-visible {
 }
 
 .routeLogEntryHeader > span {
-  background: #eef8fb;
-  border: 1px solid #cdeaf2;
+  background: #eaf5fb;
+  border: 1px solid #c8deed;
   border-radius: 999px;
   color: #244a5a;
   flex: 0 0 auto;
@@ -2849,8 +2721,6 @@ button:focus-visible {
 }
 
 @media (max-width: 1080px) {
-  .boundaryStrip,
-  .marketPath,
   .formGrid,
   .weightGrid,
   .toolChoiceGrid,
@@ -2890,34 +2760,7 @@ button:focus-visible {
 }
 
 @media (max-width: 860px) {
-  .appShell {
-    background: var(--app-bg);
-    grid-template-columns: 1fr;
-  }
-
-  .sideRail {
-    padding: 20px 18px;
-  }
-
-  .brandBlock {
-    gap: 10px;
-  }
-
-  .brandLogo {
-    width: min(214px, 100%);
-  }
-
-  .screenTabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .workspace {
-    padding: 18px;
-  }
-
-  .boundaryStrip,
   .browserStorageNotice,
-  .marketPath,
   .formGrid,
   .compactFormGrid,
   .weightGrid,
@@ -3024,9 +2867,7 @@ button:focus-visible {
     font-size: 1.78rem;
   }
 
-  .workspace {
-    padding: 14px;
-  }
+
 
   .setupRecord {
     padding: 12px;
@@ -3059,8 +2900,8 @@ button:focus-visible {
     padding: 0;
   }
 
-  .sideRail,
-  .boundaryStrip,
+  .masthead,
+  .footerNav,
   .artifactToolbar,
   .localExportPanel,
   .artifactPanel > .screenKicker,

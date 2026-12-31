@@ -19,8 +19,8 @@ describe("impact estimator", () => {
     const premiumAnchor = requirePricingAnchor("openai-premium-text-anchor");
     const lowCostAnchor = requirePricingAnchor("openai-low-cost-text-anchor");
 
-    expect(estimateHundredThousandTokenCostUsd(premiumAnchor)).toBeCloseTo(1.125);
-    expect(estimateHundredThousandTokenCostUsd(lowCostAnchor)).toBeCloseTo(0.04625);
+    expect(estimateHundredThousandTokenCostUsd(premiumAnchor)).toBeCloseTo(0.4);
+    expect(estimateHundredThousandTokenCostUsd(lowCostAnchor)).toBeCloseTo(0.02);
   });
 
   it("applies cached-input rates only to cached input tokens", () => {
@@ -32,7 +32,7 @@ describe("impact estimator", () => {
         cachedInputTokens: 50_000,
         outputTokens: 25_000,
       }),
-    ).toBeCloseTo(0.9);
+    ).toBeCloseTo(0.305);
   });
 
   it("estimates right-sizing savings while subtracting induced extra use", () => {
@@ -51,11 +51,11 @@ describe("impact estimator", () => {
       ],
     });
 
-    expect(estimate.baselineCostUsd).toBeCloseTo(112.5);
-    expect(estimate.routedCostUsd).toBeCloseTo(4.625);
-    expect(estimate.grossAvoidedCostUsd).toBeCloseTo(86.3);
-    expect(estimate.inducedExtraCostUsd).toBeCloseTo(0.4625);
-    expect(estimate.netAvoidedCostUsd).toBeCloseTo(85.8375);
+    expect(estimate.baselineCostUsd).toBeCloseTo(40);
+    expect(estimate.routedCostUsd).toBeCloseTo(2);
+    expect(estimate.grossAvoidedCostUsd).toBeCloseTo(30.4);
+    expect(estimate.inducedExtraCostUsd).toBeCloseTo(0.2);
+    expect(estimate.netAvoidedCostUsd).toBeCloseTo(30.2);
   });
 
   it("estimates energy and water as scenario ranges rather than exact proof", () => {
@@ -98,9 +98,9 @@ describe("impact estimator", () => {
     const snapshot = buildDefaultPublicImpactSnapshot();
 
     expect(snapshot.tokenBenchmark.tokenCount).toBe(100_000);
-    expect(snapshot.tokenBenchmark.lowerCostUsd).toBeCloseTo(0.04625);
-    expect(snapshot.tokenBenchmark.comparisonCostUsd).toBeCloseTo(1.125);
-    expect(snapshot.rightSizingExample.netAvoidedCostUsd).toBeCloseTo(85.8375);
+    expect(snapshot.tokenBenchmark.lowerCostUsd).toBeCloseTo(0.02);
+    expect(snapshot.tokenBenchmark.comparisonCostUsd).toBeCloseTo(0.4);
+    expect(snapshot.rightSizingExample.netAvoidedCostUsd).toBeCloseTo(30.2);
     expect(snapshot.environmentalExample.netAvoidedWattHours).toBeCloseTo(101);
     expect(snapshot.sourceLinks.map((source) => source.url)).toContain("https://developers.openai.com/api/docs/pricing");
     expect(snapshot.sourceLinks.map((source) => source.url)).toContain(

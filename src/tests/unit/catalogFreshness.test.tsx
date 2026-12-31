@@ -85,35 +85,22 @@ describe("CatalogStalenessNotice", () => {
  * and a dated provider change is the one case where the app can know the answer is no.
  */
 describe("announced provider changes", () => {
-  const sonnetChange = announcedCatalogChanges.find(
-    (change) => change.id === "anthropic-sonnet-5-introductory-pricing-ends",
-  );
+  const upcoming = [{
+    id: "example-price-change",
+    effectiveAt: daysAfterReview(5).toISOString(),
+    summary: "Example pricing change",
+  }];
 
-  it("records the announced Anthropic pricing change with a date", () => {
-    expect(sonnetChange?.effectiveAt).toBe("2026-09-01T00:00:00.000Z");
+  it("does not keep the expired Sonnet promotion in the current catalog", () => {
+    expect(announcedCatalogChanges.some((entry) => entry.id.includes("sonnet-5-introductory"))).toBe(false);
   });
 
-  it("reads as fresh the day before an announced change lands", () => {
-    const freshness = assessCatalogFreshness(new Date("2026-08-31T23:59:00.000Z"));
-
-    expect(freshness.stale).toBe(false);
-    expect(freshness.landedChange).toBeUndefined();
-  });
-
-  // The point of the mechanism: stale on the day, even though a human reviewed it five weeks ago
-  // and the 90-day clock has not run out.
-  it("goes stale on the day the change lands, however recent the review", () => {
-    const freshness = assessCatalogFreshness(new Date("2026-09-01T00:00:00.000Z"));
-
-    expect(freshness.ageDays).toBeLessThan(catalogStaleAfterDays);
+  it("switches on the effective date and explains the change even for a fresh review", () => {
+    expect(assessCatalogFreshness(daysAfterReview(4), upcoming).stale).toBe(false);
+    const freshness = assessCatalogFreshness(daysAfterReview(5), upcoming);
+    expect(freshness.landedChange?.id).toBe("example-price-change");
     expect(freshness.stale).toBe(true);
-    expect(freshness.landedChange?.id).toBe("anthropic-sonnet-5-introductory-pricing-ends");
-  });
-
-  it("names the change in the notice rather than the review age", () => {
-    render(<CatalogStalenessNotice freshness={assessCatalogFreshness(new Date("2026-09-02T00:00:00.000Z"))} />);
-
-    expect(screen.getByRole("status")).toHaveTextContent("A provider change landed on");
-    expect(screen.getByRole("status")).toHaveTextContent("Claude Sonnet 5 introductory API pricing ends");
+    render(<CatalogStalenessNotice freshness={freshness} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Example pricing change");
   });
 });

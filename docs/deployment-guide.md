@@ -1,10 +1,25 @@
 # 2026-07-03T11:49:34-06:00 - Deployment Guide
 
-Status Updated: 2026-07-06T15:24:36.2422654-06:00
+Last Updated: 2026-12-30T17:35:18-06:00
+Status: active
+Status Updated: 2026-12-30T17:35:18-06:00
+Owner: Technical Lead
 
-## Current Release State
+## OldSkoolAI website release
 
-AI Task Router's browser/PWA app is live at `https://ai-task-router.pages.dev/`, and the public Old Skool AI hub is live at `https://oldskoolai.com/ai-task-router/`. D16 updated the production app with the public impact insight panel, D17 added the desktop download readiness gate, D20 selected Windows Store/MSIX first, D21 added a self-signed Windows MSIX proof path, and D22 added the Partner Center identity template plus guarded Store manifest-prep command.
+[Open the router](https://oldskoolai.com/tools/ai-task-router/index.html) from the [hub](https://oldskoolai.com/ai-task-router) or the [campaign page](https://oldskoolai.com/go/router). The previous Pages address remains available for older plans on their original device and browser. Browser storage cannot move automatically between these sites.
+
+1. Run the router tests, build, browser scenarios and release scan described in the README. Build again for the website with `VITE_JEV_ENABLED=false ./node_modules/.bin/vite build --base=/tools/ai-task-router/ --outDir tmp/website/tools/ai-task-router`.
+2. Review the destination for unrelated changes. Copy only the generated `assets`, `brand`, `pwa`, `tools`, `index.html`, `manifest.webmanifest` and `service-worker.js` into the website’s `public/tools/ai-task-router/`. Keep the icon licences. Omit Pages configuration, environment files and server code.
+3. Run the website governance check, typecheck, lint, tests and production build. Verify the manifest starts inside the router directory and its service worker has no control over other site pages.
+4. Stage the approved site on the existing Vercel project. Keep `src/lib/supabase` in the source upload. Compare the build to the currently serving deployment before promoting. Avoid overwriting concurrent site changes.
+5. In a fresh browser set the website’s diagnostic cookie before navigating and block the performance beacon. Check both launch pages, the exact published JS, CSS and illustration against the local files, offline reload and a private example. Use the full entry URL as `PLAYWRIGHT_BASE_URL` for the hosted browser tests.
+
+For rollback, restore the previous verified website deployment if the site has not changed since the release. Otherwise isolate the router changes and stage the updated site again. Avoid reverting unrelated training site work.
+
+## Historical Pages and desktop release notes
+
+The earlier browser app was hosted at `https://ai-task-router.pages.dev/`, and the public Old Skool AI hub is live at `https://oldskoolai.com/ai-task-router/`. D16 updated the production app with the public impact insight panel, D17 added the desktop download readiness gate, D20 selected Windows Store/MSIX first, D21 added a self-signed Windows MSIX proof path, and D22 added the Partner Center identity template plus guarded Store manifest-prep command.
 
 Desktop Chunk D7 records the release/security readiness packet. Desktop Chunk D8 records the local web/PWA release-candidate security pass. Desktop Chunk D9 records the first Cloudflare Pages hosted preview smoke. Desktop Chunk D10 adds a manual desktop technical-preview artifact lane. Desktop Chunk D11 records the [public launch master plan](2026-07-04-public-launch-master-plan.md). Desktop Chunk D12 records the [Old Skool AI hub handoff package](2026-07-04-old-skool-ai-hub-handoff.md). Desktop Chunk D13 records the [Cloudflare production launch smoke](2026-07-05-cloudflare-production-launch-smoke.md). Desktop Chunk D14 records the [public hub and cross-site link smoke](2026-07-05-public-hub-and-cross-site-link-smoke.md). D16 records the [public impact insight Cloudflare update](2026-07-05-public-impact-insight-cloudflare-update.md). D17 records the [desktop download readiness gate](archive/2026-07-05-desktop-download-readiness-gate.md). D20 records the [desktop public distribution decision](archive/2026-07-06-desktop-public-distribution-decision.md). D21 records the [Windows MSIX proof](archive/2026-07-06-windows-msix-proof.md). D22 records the [Windows Store trust prep](archive/2026-07-06-windows-store-trust-prep.md). Social launch, custom-domain work, live pricing fetches, exact public savings claims, and public desktop downloads remain separate gated chunks.
 
@@ -29,7 +44,7 @@ The production web artifact includes:
 
 The app does not perform local AI tool discovery and never has. The desktop track that would have was abandoned on 2026-07-26; see [ADR-0002](decisions/adr-0002-abandon-desktop-track.md).
 
-## Environments
+## Historical environments
 
 - `dev`: local Vite development server.
 - `staging`: not created yet.
@@ -47,7 +62,7 @@ Future public hosting decision:
 
 Prefer one app/tool destination linked from the Old Skool AI hub instead of three independent app copies. Use the [public launch master plan](2026-07-04-public-launch-master-plan.md), [Old Skool AI hub handoff package](2026-07-04-old-skool-ai-hub-handoff.md), [Cloudflare production launch smoke](2026-07-05-cloudflare-production-launch-smoke.md), and [public hub and cross-site link smoke](2026-07-05-public-hub-and-cross-site-link-smoke.md) as the controlling release map before adding social links.
 
-## Deployment Steps
+## Historical Pages deployment steps
 
 D9 created a Cloudflare Pages direct-upload preview for smoke testing. D10 adds technical-preview desktop artifact build machinery. D12 adds the Old Skool AI website handoff package. D13 deployed the production Pages URL through Wrangler direct upload. D14 published the Old Skool AI hub and cross-site links. D16 redeployed the same production Pages URL with the public impact insight panel from source `b4daec6`. D17 added a desktop artifact readiness gate without publishing installers. No custom domain, DNS change, social launch post, public GitHub Release, exact public savings claim, live pricing fetch, or public desktop download has been created.
 
@@ -86,7 +101,7 @@ npx playwright test
 
 D9 caveat: Windows `curl.exe` and PowerShell `Invoke-WebRequest` hit a TLS handshake failure against the preview alias while Node HTTPS/fetch and Chromium succeeded. Retest normal browsers and the final custom domain before public launch.
 
-## Rollback
+## Historical Pages rollback
 
 For future static hosting:
 
@@ -95,7 +110,7 @@ For future static hosting:
 - remove public links if the issue affects user trust or data safety
 - document the rollback in the active pathway or changelog
 
-## Validation
+## Historical Pages validation
 
 Before any public web release:
 

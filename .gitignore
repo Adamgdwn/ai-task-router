@@ -32,3 +32,10 @@ Thumbs.db
 # Local caches
 .cache/
 .vite/
+
+# Local previews and validation artifacts
+/tmp/
+
+# Local code index and edge preview cache
+/graphify-out/
+/.wrangler/

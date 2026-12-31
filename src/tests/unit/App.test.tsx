@@ -33,28 +33,24 @@ describe("App", () => {
 
     render(<App store={buildTestStore()} />);
 
-    expect(screen.getByAltText("Guided AI Labs")).toHaveAttribute(
-      "src",
-      "/brand/guided-ai-labs-logo-dark-safe.svg",
-    );
+    expect(screen.getByRole("link", { name: /OldSkool/ })).toHaveAttribute("href", "https://oldskoolai.com/");
     expect(screen.getByText("Guided AI Labs")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "AI Task Router", level: 1 })).toBeInTheDocument();
-    expect(screen.getByText("Your browser only")).toBeInTheDocument();
-    expect(screen.getByText("No hidden AI calls or telemetry")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Choose my tools" })).toBeInTheDocument();
+    expect(screen.getByText(/Your task stays in this browser/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Manage tools" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Install the browser version", level: 3 })).toBeInTheDocument();
     expect(screen.getByText(/It runs in your browser either way/)).toBeInTheDocument();
     expect(screen.getByText(/uses your browser storage to remember your AI tools/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Learn more" }));
     expect(screen.getByText(/does not use tracking cookies, analytics, or hidden uploads/)).toBeInTheDocument();
-    expect(screen.getByText(/when a smaller route is enough/)).toBeInTheDocument();
+    expect(screen.getByText(/Smaller is not automatically better/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "What To Include" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Choose what to include" })).not.toBeInTheDocument();
 
     for (const definition of screenDefinitions) {
       await user.click(screen.getByRole("button", { name: definition.label }));
 
-      expect(screen.getByRole("heading", { name: definition.title, level: 2 })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: definition.title, level: definition.id === "welcome" ? 1 : 2 })).toBeInTheDocument();
       expect(screen.getByText(definition.summary)).toBeInTheDocument();
     }
   });
@@ -514,7 +510,7 @@ describe("App", () => {
     expect(screen.getByText("Build the categorization rules")).toBeInTheDocument();
     expect(screen.getByText("Build the tracking view")).toBeInTheDocument();
     expect(screen.getByText("Build the insight and recommendation view")).toBeInTheDocument();
-    expect(screen.getAllByText(/GPT-5.5 Pro Extended/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/ChatGPT Extra High/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Claude/).length).toBeGreaterThan(0);
     const buildPath = screen.getByRole("region", { name: "Run the build-plan prompt path" });
     expect(within(buildPath).getAllByText("Action")).toHaveLength(5);

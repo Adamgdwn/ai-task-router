@@ -21,7 +21,7 @@ environments:
 data_classification:
   handles_sensitive_data: false
   handles_money: false
-  notes: MVP stores user-entered task metadata and local route logs only. It must not store credentials or call external AI/provider APIs.
+  notes: Task records stay local. The optional Jev classifier accepts a public description only with per-request consent. Server credentials stay outside the browser and repository. Hosted enablement requires separate approval.
 controls:
   required_docs:
     - README.md
@@ -49,8 +49,8 @@ exceptions: []
 agent_controls:
   applicable: false
   autonomy_level: none
-  model_registry: []
-  prompt_registry: []
+  model_registry: [docs/model-registry.md]
+  prompt_registry: [docs/prompt-register.md]
 agentic_coding:
   principle: "The repository remembers. Agents rent context."
   default_budget: medium

@@ -55,7 +55,7 @@ type SelectToolModeInput = {
   excludedModelIds?: readonly string[];
 };
 
-const toolModeCatalogReviewedAt = "2026-07-07T00:27:03-06:00";
+const toolModeCatalogReviewedAt = "2026-12-30T07:08:16-06:00";
 
 const officialSourceIdsByProvider: Partial<Record<EverydayToolProviderId, string[]>> = {
   chatgpt: ["openai-chatgpt-model-picker", "openai-chatgpt-go"],
@@ -83,7 +83,21 @@ const resourceRanks: Record<ToolModeResourceProfile, number> = {
 };
 
 export function buildToolModeCatalog(models: readonly ModelInventoryItem[], task: TaskIntake): ToolModeCandidate[] {
-  return models.filter((model) => model.enabled).flatMap((model) => modesForModel(model, task));
+  const modes = models.filter((model) => model.enabled).flatMap((model) => modesForModel(model, task));
+  // A search assistant can still draft or summarise when it is the only available tool.
+  // Never use this fallback to run code or bypass a privacy or source restriction.
+  const search = modes.find((m) => m.providerId === "perplexity");
+  if (search && task.sensitivityClass === "public" && !taskHasBuildIntent(task) && task.knowledgeWorkType !== "coding" &&
+      !modes.some((m) => m.modeKind !== "manual" && m.roles.includes("execution"))) {
+    const modeLabel = "Perplexity for a text response, with web search off for supplied material";
+    modes.push({
+      ...search, id: search.id + "-text", modeKind: "execution", modeLabel,
+      displayLabel: "Perplexity " + search.accountLabel + " - " + modeLabel,
+      roles: ["execution", "plan-synthesis", "prompt-design", "quality-review", "next-action"],
+      selectionReasons: ["This is your available text helper. Check the result before sharing it."],
+    });
+  }
+  return modes;
 }
 
 export function selectToolModeForRole({
@@ -96,13 +110,26 @@ export function selectToolModeForRole({
   excludedModelIds = [],
 }: SelectToolModeInput): ToolModeCandidate | null {
   const excludedModelIdSet = new Set(excludedModelIds);
-  const roleEligibleModes = modes.filter((mode) => mode.roles.includes(role) && !excludedModelIdSet.has(mode.modelId));
+  const choices = modes.filter((mode) => mode.roles.includes(role) && !excludedModelIdSet.has(mode.modelId));
+  // Manual review is a fallback, not a competing scope writer. All choices already passed hard gates.
+  const helpers = choices.filter((mode) => mode.modeKind !== "manual");
+  const roleEligibleModes = role !== "quality-review" && strategy !== "lean" && helpers.length ? helpers : choices;
   const modesMeetingMinimum =
     minimumCapability === undefined
       ? roleEligibleModes
       : roleEligibleModes.filter(
           (mode) => roleCapability(mode.capabilityScores, role, task) >= minimumCapability,
         );
+  // When no fast mode clears the general threshold, do not escalate a simple
+  // rewrite just because a free writing tool scores poorly at code and packaging.
+  if (strategy === "balanced" && role === "execution" && task.knowledgeWorkType === "writing" &&
+      task.outputType === "draft" && minimumCapability !== undefined && minimumCapability <= 2.8 &&
+      !taskHasBuildIntent(task) && !modesMeetingMinimum.some((mode) => mode.modeKind === "execution")) {
+    const fast = roleEligibleModes.filter((mode) =>
+      mode.modeKind === "execution" && mode.capabilityScores.writing >= minimumCapability);
+    if (fast.length) return fast.sort((a, b) => b.capabilityScores.writing - a.capabilityScores.writing ||
+      a.displayLabel.localeCompare(b.displayLabel))[0];
+  }
   const eligibleModes =
     strategy === "lean"
       ? roleEligibleModes
@@ -422,7 +449,7 @@ function claudeModes(
       accountLabel,
       kind: "build",
       suffix: "claude-code-build",
-      modeLabel: `Claude Code via this Claude subscription using ${maxOrTeam ? "Sonnet 5 for most coding; Opus 4.8 effort xhigh only when stuck or wide" : "Sonnet 5 for most coding when available"}`,
+      modeLabel: `Claude Code via this Claude subscription using ${maxOrTeam ? "Sonnet 5.6 for most coding or Opus 5.6 for complex changes" : "Sonnet 5.6 for most coding when available"}`,
       roles: ["build-slice", "execution"],
       resourceProfile: maxOrTeam ? "reasoning" : "standard",
       selectionReasons: [
@@ -484,7 +511,7 @@ function geminiModes(model: ModelInventoryItem, accountId: EverydayToolAccountId
       modeLabel: profile.executionModelLabel,
       roles: ["execution", "build-slice", "next-action"],
       resourceProfile: accountId === "basic" ? "free" : "light",
-      selectionReasons: ["Gemini Flash-style modes are the lower-resource execution pass after prompt design."],
+      selectionReasons: ["Gemini Auto and Helium are the lower-resource execution pass after prompt design."],
     }),
     mode({
       model,
@@ -517,7 +544,7 @@ function grokModes(
       accountLabel,
       kind: "research",
       suffix: "grok-search-evidence",
-      modeLabel: "Grok 4.3 with Web Search or X Search enabled for evidence checks",
+      modeLabel: "Grok 4.7 with Web Search or X Search enabled for evidence checks",
       roles: ["scope-framing", "evidence-check", "quality-review"],
       resourceProfile: paid ? "standard" : "free",
       selectionReasons: [
@@ -536,7 +563,7 @@ function grokModes(
       roles: ["scope-framing", "plan-synthesis", "prompt-design", "execution", "quality-review"],
       resourceProfile: paid ? "reasoning" : "standard",
       selectionReasons: [
-        "Use Grok 4.3's named reasoning setting for the thinking-heavy prompt pass instead of a generic best-model label.",
+        "Use Grok 4.7's named reasoning setting for the thinking-heavy prompt pass instead of a generic best-model label.",
         "Set reasoning lower for repeated execution once the prompt is clear.",
       ],
     }),
@@ -551,7 +578,7 @@ function grokModes(
       roles: ["execution", "next-action"],
       resourceProfile: paid ? "light" : "free",
       selectionReasons: [
-        "After prompt design, use Grok 4.3 with reasoning none or low so execution does not burn the heavy setting unnecessarily.",
+        "After prompt design, use Grok 4.7 with reasoning none or low so execution does not burn the heavy setting unnecessarily.",
       ],
     }),
     mode({
@@ -581,12 +608,12 @@ function grokModes(
       accountLabel,
       kind: "build",
       suffix: "grok-build",
-      modeLabel: "Grok Build 0.1 (grok-code-fast) for code/build execution",
+      modeLabel: "Grok 4.7 for coding if available",
       roles: ["build-slice", "execution"],
       resourceProfile: paid ? "standard" : "light",
       selectionReasons: [
-        "xAI names Grok Build as the coding model; use it for build execution when Grok is the chosen build helper.",
-        "Keep Grok 4.3 reasoning high for prompt design, then switch to Grok Build for the code/build slice.",
+        "Use the coding surface available in your Grok account.",
+        "Check the code and tests before accepting changes.",
       ],
     }),
   ];
@@ -1138,8 +1165,7 @@ function hasZeroMarginalCostAccount(providerId: EverydayToolProviderId, accountI
  * them was the role's token multiplier — and that made the cheap instant pass price *higher* than the
  * reasoning pass it was supposed to be cheaper than.
  *
- * Perplexity is the one place account still decides the anchor, because Sonar and Sonar Pro are
- * genuinely different models rather than different doors onto the same one.
+ * Perplexity search modes use example token prices, excluding separate search fees.
  */
 function pricingAnchorForMode(
   providerId: EverydayToolProviderId,
@@ -1166,9 +1192,10 @@ function pricingAnchorForMode(
         case "claude-code-build":
           return "anthropic-premium-text-anchor";
         case "prompt-reasoning":
-          return "anthropic-frontier-text-anchor";
+          return ["max-5x", "max-20x", "team", "enterprise"].includes(accountId)
+            ? "anthropic-frontier-text-anchor" : "anthropic-premium-text-anchor";
         case "premium-benchmark":
-          return "anthropic-highest-cost-anchor";
+          return "anthropic-frontier-text-anchor";
         default:
           return apiEquivalentPricingAnchorIdForModel(model);
       }

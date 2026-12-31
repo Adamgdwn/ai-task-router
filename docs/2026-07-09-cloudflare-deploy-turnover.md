@@ -1,15 +1,21 @@
 # 2026-07-09 - Cloudflare Deploy Turnover
 
 Document ID: PATH-ENG-003
-Version: 1.12.0
-Status: active
+Version: 1.14.0
+Status: superseded
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
-Last Reviewed: 2026-07-27
-Next Review: At the next production deployment
-Last Updated: 2026-07-27T21:07:32-06:00
-Status Updated: 2026-07-27T21:07:32-06:00
+Last Reviewed: 2026-12-30
+Next Review: Only if Pages hosting is reconsidered
+Last Updated: 2026-12-30T17:35:18-06:00
+Status Updated: 2026-12-30T17:35:18-06:00
+
+## December 30 release attempt
+
+Adam authorized publication of the reviewed browser version with Guided AI Labs colours and the original illustration. The normal project authorization check returned 403 / 10000. At 2026-12-30T07:44-06:00, Wrangler 4.177.0 made one deployment attempt to Project `ai-task-router`, branch `main`, using the approved environment loader. The Pages project request failed with authentication error 10000 before upload. No DNS, token, account, service or production changes were made. The canonical HTML continued to reference `index-ByEXdzQN.js`. Earlier success records below are historical.
+
+Adam subsequently chose [direct website hosting](https://oldskoolai.com/tools/ai-task-router/index.html). This runbook is historical. Keep Pages available for previous browser records. See the [deployment guide](deployment-guide.md) for the active website process.
 
 ## Purpose
 
@@ -23,15 +29,15 @@ Use this note with the active pathway, [2026-07-09-current-build-pathway.md](202
 
 | Item | Result |
 |---|---|
-| Root cause | Network location only. Cloudflare's token location policy did not include public IP `184.67.69.66`. |
-| Fix | None applied. The same token, the same secure env file, and the same `wrangler pages deploy` command shape succeeded unchanged from public IP `70.65.205.71`. |
+| Root cause | Network location only. Cloudflare's token location policy did not include public IP `[address withheld]`. |
+| Fix | None applied. The same token, the same secure env file, and the same `wrangler pages deploy` command shape succeeded unchanged from public IP `[address withheld]`. |
 | Deployed | Source `ab329e5` to `https://7c570b1d.ai-task-router.pages.dev`, Environment `Production`, Branch `main`, at 2026-07-25T16:28:35-06:00. |
 | Token changes | None. The token was not broadened, reissued, or allowlisted, and no app code was changed. |
 | Attempts | One, per this note's stop rule. |
 
 If a future deploy hits `9109` again, the token's allowed-IP list is the thing to look at first, and recovery option 4 below (CI-based deploys with a stable egress) is the durable fix.
 
-**Re-run 2026-07-26T10:21:53-06:00 from the same home network, public IP `70.65.205.71`.** Source `69b31a2` deployed to `https://d81aef5b.ai-task-router.pages.dev` on the first attempt with no token, command, or code changes.
+**Re-run 2026-07-26T10:21:53-06:00 from the same home network, public IP `[address withheld]`.** Source `69b31a2` deployed to `https://d81aef5b.ai-task-router.pages.dev` on the first attempt with no token, command, or code changes.
 
 **Re-run 2026-07-26T11:10:28-06:00 from the same location.** Source `a34d839` deployed to `https://9d00dce4.ai-task-router.pages.dev` on the first attempt, again unchanged. The runbook below is now proven three times, and the canonical alias has followed the deploy within the session on both of the last two attempts.
 
@@ -39,7 +45,7 @@ If a future deploy hits `9109` again, the token's allowed-IP list is the thing t
 
 **Re-run 2026-07-26T11:41:28-06:00 from the same location.** Source `b8069fa` deployed to `https://cc915a90.ai-task-router.pages.dev` on the first attempt, unchanged. Fourth consecutive success. This run is the one that exposed the verification traps below: the canonical alias appeared stale on the first plain fetch and was not, and the first bundle string check ran against an SPA fallback and reported a clean pass it had not earned.
 
-**Attempt 2026-07-27T19:01:40-06:00 from the same home network, public IP `70.65.205.71`.** The owner authorized deployment of source `b75ed3e`. Clean install and all release gates passed, and both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` were present without exposing their values. Wrangler rejected the request before upload with authentication error `10000`. The configured Pages project returned `403 / 10000`; the user-token verification endpoint reported the token active, but Cloudflare documents that verification does not apply client-IP restrictions, so that result was not proof that the token was operationally authorized. The one-attempt stop rule was observed and production did not change.
+**Attempt 2026-07-27T19:01:40-06:00 from the same home network, public IP `[address withheld]`.** The owner authorized deployment of source `b75ed3e`. Clean install and all release gates passed, and both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` were present without exposing their values. Wrangler rejected the request before upload with authentication error `10000`. The configured Pages project returned `403 / 10000`; the user-token verification endpoint reported the token active, but Cloudflare documents that verification does not apply client-IP restrictions, so that result was not proof that the token was operationally authorized. The one-attempt stop rule was observed and production did not change.
 
 **Resolved 2026-07-27T19:37:14-06:00 with the new account-owned control-plane token.** A read-only request to the actual `ai-task-router` Pages project returned HTTP 200 before deployment. The generic user-token verification endpoint returned 401 because it is not the correct verifier for this account-owned credential; the resource request was the authoritative check. After all release gates passed, Wrangler deployed source `50478e0`, carrying the Stage 2 reasoning and Stage 3 project-plan repair from `b75ed3e`, to `https://79dab484.ai-task-router.pages.dev` in one attempt. The canonical alias served the exact local asset immediately, and hosted E2E passed 7/7.
 
@@ -85,7 +91,7 @@ if ($js.Length -lt 500000) { throw "Got $($js.Length) chars, not the bundle." }
 
 Absence of a forbidden phrase is only evidence when the haystack is real.
 
-## Which URL Is Live Right Now
+## Historical Pages URLs
 
 Verified 2026-07-27T21:07:32-06:00 by fetching each URL and comparing the hashed asset it references.
 
@@ -113,9 +119,9 @@ superseded by the 2026-07-25 deploy; see the table above for what is live now.
 | Canonical production URL | live but stale | `https://ai-task-router.pages.dev/` served the prior production deployment. |
 | Latest known production deployment | live | `https://ef92b270.ai-task-router.pages.dev` from source `9639840`. |
 | Latest pushed main before this turnover note | ready for deploy | `2bedbf1` includes the Best Options UX fixes, deploy-blocker documentation, and Chunk 4 methodology review boundaries. |
-| Production deployment from current network | blocked | Cloudflare rejected the deploy token from public IP `184.67.69.66` with code `9109`, meaning the access token cannot be used from this location. |
+| Production deployment from current network | blocked | Cloudflare rejected the deploy token from public IP `[address withheld]` with code `9109`, meaning the access token cannot be used from this location. |
 | Secure token source | available | The Cloudflare token is in the secure environment file outside the repo. Do not print, paste, or commit token values. |
-| Direct-link fallback | unavailable | `ssh linux-direct` to `10.77.77.2` timed out and the configured Windows direct-link adapter was not present. |
+| Direct-link fallback | unavailable | `ssh linux-direct` to `[address withheld]` timed out and the configured Windows direct-link adapter was not present. |
 
 ## Blocker
 
@@ -127,7 +133,7 @@ Observed failures:
 - authentication error `10000`
 - one follow-up deployment-list retry also hit a too-many-auth-failures response
 
-Do not keep retrying Wrangler from public IP `184.67.69.66` unless the Cloudflare token location policy has changed or the machine is on an allowed VPN/network. Repeated retries add noise and may trigger more temporary auth throttling.
+Do not keep retrying Wrangler from public IP `[address withheld]` unless the Cloudflare token location policy has changed or the machine is on an allowed VPN/network. Repeated retries add noise and may trigger more temporary auth throttling.
 
 ## Recovery Options
 

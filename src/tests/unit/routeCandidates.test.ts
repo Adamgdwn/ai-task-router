@@ -319,8 +319,8 @@ describe("route candidate generation", () => {
       sourceIds: ["web"],
     });
     expect(lean.steps[0]?.label).toContain("Perplexity");
-    expect(lean.steps[0]?.label).toContain("Perplexity Sonar");
-    expect(lean.steps[0]?.label).not.toContain("Perplexity Sonar Pro");
+    expect(lean.steps[0]?.label).toContain("Perplexity Search");
+    expect(lean.steps[0]?.label).not.toContain("Perplexity Pro Search");
   });
 
   it("uses Perplexity for evidence and keeps premium visible as a comparison benchmark", () => {
@@ -362,13 +362,13 @@ describe("route candidate generation", () => {
           kind: "model",
           modelId: "chatgpt-go",
           workRole: "plan-synthesis",
-          modeLabel: expect.stringContaining("highest GPT-5.5 Thinking level"),
+          modeLabel: expect.stringContaining("highest GPT-6 Luna thinking level"),
         }),
         expect.objectContaining({
           kind: "model",
           modelId: "chatgpt-go",
           workRole: "build-slice",
-          modeLabel: expect.stringContaining("GPT-5.5 Instant"),
+          modeLabel: expect.stringContaining("GPT-6 Luna on Instant"),
         }),
       ]),
     );
@@ -434,7 +434,7 @@ describe("route candidate generation", () => {
         expect.objectContaining({
           modelId: "chatgpt-pro",
           workRole: "prompt-design",
-          modeLabel: expect.stringContaining("GPT-5.5 Pro Extended"),
+          modeLabel: expect.stringContaining("ChatGPT Extra High"),
         }),
         expect.objectContaining({
           modelId: "claude-build",
@@ -494,11 +494,11 @@ describe("route candidate generation", () => {
         expect.objectContaining({
           modelId: "perplexity-pro",
           workRole: "scope-framing",
-          modeLabel: expect.stringContaining("Perplexity Sonar Pro"),
+          modeLabel: expect.stringContaining("Perplexity Pro Search"),
         }),
         expect.objectContaining({
           workRole: "plan-synthesis",
-          modeLabel: expect.stringContaining("GPT-5.5 Pro Extended"),
+          modeLabel: expect.stringContaining("ChatGPT Extra High"),
         }),
         expect.objectContaining({
           modelId: "claude-max-build",
@@ -551,11 +551,11 @@ describe("route candidate generation", () => {
       kind: "research",
       modelId: "perplexity-free",
       workRole: "scope-framing",
-      modeLabel: expect.stringContaining("Perplexity Sonar"),
+      modeLabel: expect.stringContaining("Perplexity Search"),
     });
   });
 
-  it("routes SuperGrok build work through Grok 4.3 reasoning and Grok Build instead of generic best-model labels", () => {
+  it("routes SuperGrok build work through Grok 4.7 reasoning and coding instead of generic best-model labels", () => {
     const manualReviewModel = routeReadyModels.find((model) => model.id === "manual-human-review");
     if (!manualReviewModel) {
       throw new Error("Manual review model is required for this test.");
@@ -586,12 +586,12 @@ describe("route candidate generation", () => {
         expect.objectContaining({
           modelId: "supergrok-build",
           workRole: "prompt-design",
-          modeLabel: expect.stringContaining("Grok 4.3 with reasoning high"),
+          modeLabel: expect.stringContaining("Grok 4.7 with higher reasoning"),
         }),
         expect.objectContaining({
           modelId: "supergrok-build",
           workRole: "build-slice",
-          modeLabel: expect.stringContaining("Grok Build 0.1"),
+          modeLabel: expect.stringContaining("Grok 4.7 for coding"),
         }),
       ]),
     );

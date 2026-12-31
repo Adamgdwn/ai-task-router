@@ -1,3 +1,4 @@
+import type { ImpactCounterController } from "../state/useImpactCounter";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { formatTimestamp, formatUsd, formatWattHours, formatWattHoursWithEveryday } from "../../domain/format";
 import {
@@ -15,6 +16,7 @@ import type { ScreenDefinition } from "./screenDefinitions";
 type RouteLogScreenProps = {
   definition: ScreenDefinition;
   store: LocalStore;
+  impactCounter: ImpactCounterController;
   onImpactChanged?: () => void;
   onOpenRouteCard: (routeCardId: string) => void;
   onOpenTaskIntake: () => void;
@@ -69,6 +71,7 @@ const ratingOptions: Array<{ value: RatingDraft; label: string }> = [
 export function RouteLogScreen({
   definition,
   store,
+  impactCounter,
   onImpactChanged,
   onOpenRouteCard,
   onOpenTaskIntake,
@@ -283,6 +286,14 @@ export function RouteLogScreen({
         Past Choices are local decision records. Your notes stay in this browser and are not sent anywhere.
       </p>
 
+      {impactCounter.summary.followedPlanCount > 0 && (
+        <dl className="historyBreakdown">
+          <dt>Which routes you followed</dt>
+          <dd>{impactCounter.message}</dd>
+          <dd>{Object.entries(impactCounter.summary.followedByStrategy)
+            .map(([strategy, count]) => `${count} ${strategy}`).join(" · ")}</dd>
+        </dl>
+      )}
       <ChoicePatternPanel pattern={choicePattern} />
 
       <RouteLogStatus

@@ -1275,7 +1275,7 @@ function manualSetupGapLabel(task: TaskIntake, workRole: WorkRole, step: RouteSt
   }
 
   if (workRole === "execution" || workRole === "build-slice" || workRole === "artifact-package") {
-    return "Select a build or execution helper first (Claude Code, Cursor, Replit, Copilot, ChatGPT, Gemini, or Grok Build)";
+    return "Select a build or execution helper first (Claude Code, Cursor, Replit, Copilot, ChatGPT, Gemini, or Grok)";
   }
 
   return null;

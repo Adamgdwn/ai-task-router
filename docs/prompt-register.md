@@ -1,20 +1,16 @@
 # Prompt Register
 
-Last Updated: 2026-07-26T09:49:39-06:00
+Last Updated: 2026-12-30T07:23:41-06:00
 Status: active
 Owner: Technical Lead
-Status Updated: 2026-07-26T09:49:39-06:00
+Status Updated: 2026-12-30T07:23:41-06:00
 
-The app sends no prompts. It composes them and hands them to the user, who decides whether to paste
-one into a tool. Every generated package carries the manual-use boundary, and no step in a package is
-executed by the app.
-
-So there is no prompt that runs unattended and needs version control against drift. What does need
-recording is the shape of what the app writes on a user's behalf, because that text reaches a model
-under the user's account and the wording is the product.
+Recommended prompts are generated locally and sent only by the user. The optional classification request has a fixed set of questions. Task text is passed as data. Only a validated category and evidence flags can influence routing.
 
 | Prompt surface | Source | Composed from | Reaches a model when |
 | --- | --- | --- | --- |
+| Task classification | `server/jev.ts` | Fixed work categories and questions about recency and citations, plus a short public description | One opt-in submission through the same-origin server |
+| First prompt | `src/ui/screens/FirstStep.tsx` | Task, stage, allowed sources and review requirement | The user copies the prompt and pastes it themselves |
 | Prompt package steps | `src/domain/prompting/promptPackageGenerator.ts` | The accepted route's steps, the user's own task description, and the sources the user marked as includable | The user copies a step and pastes it themselves |
 | Route step instructions | `src/domain/routing/` | Task intake, tool inventory, and the selected route strategy | Same - only by hand |
 | Stage guidance actions | `src/domain/routing/stageGuidance.ts` | The project stages the task decomposes into | Same - only by hand |
@@ -29,6 +25,3 @@ Wording changes to these surfaces are product copy changes, not refactors. Anyth
 a user is told to paste - or that adds user content to a prompt the user did not choose to include -
 needs the same review as user-facing copy, and re-checks the source-permission rules in
 `docs/tool-permission-matrix.md`.
-
-If the app ever sends a prompt itself, this register stops describing composed text and starts
-governing executed prompts. That change also requires an entry in `docs/agent-inventory.md`.

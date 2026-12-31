@@ -218,7 +218,7 @@ function attachEconomicsToOption(
     estimatedCostUsd: roundUsd(basis.billedCostUsd),
     apiEquivalentCostUsd: roundUsd(basis.apiEquivalentCostUsd),
     costEstimateBasis:
-      "The per-token figure prices a 100k-token run of these steps (75k in, 25k out) against reviewed public API list prices, including steps a plan you already pay for would cover. Each step is priced against the model that step tells you to open, so a thinking pass and a fast execution pass are not charged alike. The billed figure counts only what a metered account would add to your bill. Subscriptions, search add-ons, taxes, caching, free tiers, and provider limits change the real bill.",
+      "The per-token figure prices a 100k-token run of these steps (75k in, 25k out) against reviewed public API list prices, including steps a plan you already pay for would cover. Each step uses a representative API price for that kind of work. Your actual model and search fees may differ. The billed figure counts only what a metered account would add to your bill. Subscriptions, search add-ons, taxes, caching, free tiers, and provider limits change the real bill.",
     estimatedEnergyWh: roundWh(basis.energyWh),
     energyEstimateBasis:
       "Per-use compute-energy estimate using representative public inference energy anchors, with a small nonzero floor for manual or local routes because real device use is not zero. Local device energy, provider routing, media generation, caching, data-center conditions, and repeated retries can change the real footprint.",

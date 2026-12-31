@@ -9,10 +9,10 @@ export type ScreenDefinition = {
 export const screenDefinitions: ScreenDefinition[] = [
   {
     id: "welcome",
-    label: "Start Here",
-    title: "Start Here",
+    label: "Task Router",
+    title: "AI Task Router",
     stage: "Setup",
-    summary: "Walk the aisles: choose your tools, pick how recommendations should choose, then describe the job.",
+    summary: "Describe your task and pick the tools you have. Get a recommendation and a prompt you can copy.",
   },
   {
     id: "tool-inventory",

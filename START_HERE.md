@@ -1,8 +1,8 @@
 # 2026-07-09T03:04:01+00:00 - Start Here
 
-Last Updated: 2026-07-29T17:40:45-06:00
+Last Updated: 2026-12-30T17:35:18-06:00
 Status: draft
-Status Updated: 2026-07-09T12:41:50-06:00
+Status Updated: 2026-12-30T17:35:18-06:00
 Owner: Project Owner
 
 ## Current Plan
@@ -25,11 +25,7 @@ Current priorities:
 
 ## Current Build Pathway
 
-**Resume point: [docs/2026-07-29-session-turnover.md](docs/2026-07-29-session-turnover.md).** Written at the close of the 2026-07-29 session after chart accuracy and tooltip work. Read it first, then this file, then the Chunk 12 acceptance result and Next Handoff in the active pathway below.
-
-Default live build route: [docs/2026-07-09-current-build-pathway.md](docs/2026-07-09-current-build-pathway.md).
-
-There is no open coder blocker. Chunk 12, Stage-first Planning Grammar, is Integration complete in [docs/2026-07-09-current-build-pathway.md](docs/2026-07-09-current-build-pathway.md): 190 unit tests, 5 script tests, the production build and bundle budgets, local Chromium 8/8, dependency audit, release-candidate scan, governance preflight, and browser load check pass. Production remains on source `1b5ea8f`; deploying Chunk 12 is a separate owner decision. The completed 2026-07-25 audit queue remains at [docs/2026-07-25-audit-remediation-plan.md](docs/2026-07-25-audit-remediation-plan.md), with no next coder chunk there. The remaining open items are in `CARRY_FORWARD.md`.
+**Resume with [Chunk 15 in the current build pathway](docs/2026-07-09-current-build-pathway.md#chunk-15---oldskoolai-website).** The [router](https://oldskoolai.com/tools/ai-task-router/index.html) is live on the training website. The working trees in the router and website repositories still need a scoped commit and push when requested.
 
 Do not load superseded pathway archives during normal startup. Use the active pathway above for current chunks, validation expectations, and handoff.
 
@@ -59,9 +55,9 @@ Risk-triggering work includes production, deployment, authentication, authorizat
 
 ## Agent Handoff
 
-The browser/PWA app is live at `https://ai-task-router.pages.dev/`, the Old Skool AI public hub is live at `https://oldskoolai.com/ai-task-router/`, The desktop track was abandoned on 2026-07-26 - the Tauri shell, local discovery, packaging scripts, and the "Desktop app - Coming Soon!" card are gone, and [ADR-0002](docs/decisions/adr-0002-abandon-desktop-track.md) records why. This is a web app; there is nothing to install beyond the browser's own install option. Latest production deployment: `https://0e76221f.ai-task-router.pages.dev` from source `1b5ea8f`, deployed 2026-07-27 on owner authorization. **Production remains on `1b5ea8f`; `main` now also contains the undeployed, Integration-complete Chunk 12 stage-first planning grammar.** Canonical production serves the exact 678,109-byte `1b5ea8f` asset and hosted E2E passes 8/8. Use `docs/2026-07-09-cloudflare-deploy-turnover.md` as the deploy runbook and read its Verification Traps section before recording what is live. A plain fetch of the canonical URL can report a stale build that is not stale, and a bundle string check can run against a 962-character SPA fallback and report a clean R-010 pass it never earned. Cache-bust the HTML, request the asset path clean, and always assert the fetched length against the build output. Suggested-stage guidance currently lives in `src/domain/routing/stageGuidance.ts` and `src/ui/screens/StageGuidancePanel.tsx`. The PWA service worker uses the `ai-task-router-pwa-v2` cache and network-first same-origin asset fetching so returning browsers do not prefer stale app bundles after a release.
+The [browser app](https://oldskoolai.com/tools/ai-task-router/index.html) and [public hub](https://oldskoolai.com/ai-task-router) now share the OldSkoolAI origin. The old Pages address is retained for previous plans in the original browser. Keep the desktop track retired per [ADR-0002](docs/decisions/adr-0002-abandon-desktop-track.md). Follow [the deployment guide](docs/deployment-guide.md) for future website builds.
 
-The compact active pathway now lives in `docs/2026-07-09-current-build-pathway.md`. Superseded pathway archives are not part of startup or normal work routing. The core web/PWA route is ready for owner testing with Chunks 1 through 4 complete enough for the current web product decision; Chunk 4 is owner-review ready and now includes the user-visible route contract plus saved-choice impact boundaries. Chunk 5, the opt-in local estimator UI slice, is paused until the owner explicitly wants that extra surface. Chunk 6 remains held.
+The hosted build runs entirely in the browser. Confirm consent, data handling, abuse controls and cost with Adam before enabling Jev. The estimator expansion and unrelated held scope remain paused.
 
 Do not publish GitHub Release artifacts, signing workflows, updater flows, installable builds, social posts, custom-domain/DNS changes, live pricing tables, live pricing/model fetches, provider connections, exact public savings claims, identity documents, tax/banking details, private account screenshots, or external execution workflows without a separate approved chunk and release gate evidence.
 

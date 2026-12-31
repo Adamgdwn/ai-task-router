@@ -1,13 +1,23 @@
-const CACHE_NAME = "ai-task-router-pwa-v2";
+const CACHE_NAME = "ai-task-router-pwa-dev";
+// Keep caching inside this install's directory, including on a shared website.
+const ROOT = new URL("./", self.location.href).pathname;
+const ENTRY = ROOT + "index.html";
 const APP_SHELL_URLS = [
-  "/",
+  /* build assets */
   "/index.html",
   "/manifest.webmanifest",
+  "/brand/router.webp",
+  "/brand/owl.png",
+  "/tools/openai.svg",
+  "/tools/claude-color.svg",
+  "/tools/gemini-color.svg",
+  "/tools/copilot-color.svg",
+  "/tools/perplexity-color.svg",
   "/brand/guided-ai-labs-mark.svg",
   "/brand/guided-ai-labs-logo-dark-safe.svg",
   "/pwa/icon-192.png",
   "/pwa/icon-512.png",
-];
+].map((path) => ROOT + path.slice(1));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -23,7 +33,7 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((cacheNames) =>
-        Promise.all(cacheNames.filter((cacheName) => cacheName !== CACHE_NAME).map((cacheName) => caches.delete(cacheName))),
+        Promise.all(cacheNames.filter((cacheName) => cacheName.startsWith("ai-task-router-pwa-") && cacheName !== CACHE_NAME).map((cacheName) => caches.delete(cacheName))),
       )
       .then(() => self.clients.claim()),
   );
@@ -38,11 +48,13 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(fetchNavigation(request));
+    if (url.pathname === ROOT || url.pathname === ENTRY) event.respondWith(fetchNavigation(request));
     return;
   }
 
-  event.respondWith(fetchSameOriginAsset(request));
+  if (APP_SHELL_URLS.includes(url.pathname) || url.pathname.startsWith(ROOT + "assets/")) {
+    event.respondWith(fetchSameOriginAsset(request));
+  }
 });
 
 async function fetchNavigation(request) {
@@ -52,12 +64,12 @@ async function fetchNavigation(request) {
     const response = await fetch(request);
 
     if (response.ok) {
-      await cache.put("/index.html", response.clone());
+      await cache.put(ENTRY, response.clone());
     }
 
     return response;
-  } catch (_error) {
-    return (await cache.match("/index.html")) ?? Response.error();
+  } catch {
+    return (await cache.match(ENTRY)) ?? Response.error();
   }
 }
 
@@ -72,8 +84,10 @@ async function fetchSameOriginAsset(request) {
     }
 
     return response;
-  } catch (_error) {
-    const cachedResponse = await cache.match(request);
+  } catch {
+    // The precache has no Origin header. A module script requested with crossorigin
+    // can have one. These public static assets have identical bytes for both.
+    const cachedResponse = await cache.match(request, { ignoreVary: true });
 
     if (cachedResponse) {
       return cachedResponse;

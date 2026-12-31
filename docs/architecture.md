@@ -1,5 +1,7 @@
 # 2026-07-03T11:49:34-06:00 - Architecture Overview
 
+Last Updated: 2026-12-30T07:22:25-06:00
+
 Document status: draft baseline
 
 ## Summary
@@ -8,7 +10,7 @@ AI Task Router is a local-first React/TypeScript web app.
 
 Its core responsibility is to recommend the right AI helper, model tier, mode, or manual step for each stage of a user-entered task while respecting tool availability, source permissions, sensitivity, privacy posture, cost preference, energy preference, and quality needs.
 
-The MVP is intentionally not an AI agent. It does not execute actions, call provider APIs, connect to external systems, store credentials, search sources automatically, or modify external records.
+The browser runs the recommendation engine. It cannot execute a route, change external records, connect user accounts or inspect files. The optional same-origin classifier handles only a public description with per-request consent. The server key stays out of the browser bundle.
 
 ## Components
 
@@ -29,20 +31,10 @@ Current MVP components:
 
 ## Data Flow
 
-Planned v0.2 flow:
-
-1. User configures available tools/models.
-2. User configures source permissions and policy defaults.
-3. User enters structured task intake.
-4. App validates intake and local configuration.
-5. App applies hard gates.
-6. App generates lean, balanced, and premium route candidates.
-7. App scores routes and selects a recommendation.
-8. App renders warnings, blocked routes, staged guidance, a Decision Card, and a prompt package.
-9. User may save the local route log entry.
-10. User may export the Decision Card, route log, or configuration.
-
-All MVP data stays in browser-local storage or user-triggered exports.
+1. The quick form collects a description, tool selection, account tiers and privacy level. The advanced form allows explicit controls.
+2. `taskIntent.ts` provides local classification. In an enabled build, a consenting user may also request `POST /api/classify`. The server validates the origin, length, consent, sensitivity and fields before reserving quota. The optional Jev call gets 3.5 seconds, the browser waits up to 4.5 seconds. Neither side retries. Ambiguity or failure uses local routing.
+3. The browser accepts only known task labels and booleans. Evidence requirements are additive. Model permissions, sensitivity, sources, scoring and approval gates stay local.
+4. The user can copy the first prompt or compare and save a route, log feedback and export artifacts. User records live in browser-local IndexedDB. The optional deployment keeps one daily aggregate counter in D1. See the [setup and rollback instructions](../README.md#optional-typesafe-jev-routing).
 
 The hosted/browser build can be installed from supported browsers through the web app manifest and service worker. The
 service worker caches same-origin app-shell assets only; it does not add provider calls, telemetry, local machine
@@ -50,7 +42,7 @@ inspection, file indexing, account connections, or background data collection. T
 
 ## Dependencies
 
-Planned implementation dependencies:
+Browser and test dependencies:
 
 - Vite
 - React
@@ -60,15 +52,14 @@ Planned implementation dependencies:
 - Vitest
 - Playwright
 - Web App Manifest and Service Worker
-- Mermaid for reference diagrams
 
-Excluded from v0.2:
+Excluded from the default local router:
 
 - provider SDKs
-- external AI APIs
+- external AI API access
 - auth providers
 - OAuth connectors
-- cloud databases
+- cloud storage of user data
 - vector databases
 - background workers
 - hosted multi-user infrastructure

@@ -43,7 +43,7 @@ export function registerPwaServiceWorker(options: RegisterPwaServiceWorkerOption
   }
 
   const register = () => {
-    serviceWorker.register("/service-worker.js").catch((error: unknown) => {
+    serviceWorker.register(import.meta.env.BASE_URL + "service-worker.js").catch((error: unknown) => {
       console.warn("AI Task Router install support could not be prepared.", error);
     });
   };

@@ -109,7 +109,7 @@ function RouteReportHeader({ routeCard }: { routeCard: RouteCard }) {
     <section aria-hidden="true" className="printOnly routeReportHeader">
       <p>AI Task Router report</p>
       <h2>{routeCard.title}</h2>
-      <span>Prepared locally on this device. No provider calls were made by this app.</span>
+      <span>Prepared locally on this device. You control where you paste your prompts.</span>
     </section>
   );
 }
