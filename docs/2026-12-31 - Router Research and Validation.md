@@ -1,9 +1,9 @@
 # How the Router can help someone make a better choice
 
-Last Updated: 2026-12-31T13:35:55-06:00
+Last Updated: 2026-12-31T13:58:53-06:00
 Status: reviewed
 Owner: Router maintainer
-Scope: Design evidence and tests for Guide 1.1.1 and the companion free Router
+Scope: Design evidence and tests for Guide 1.2.0, prior comparisons and the companion free Router
 
 ## Decision
 
@@ -51,7 +51,26 @@ Adam approved 26 fictional checks with a US$0.01 ceiling. The expected labels we
 
 The held criteria apply separately per kind. Prompt accuracy was 75%, below 90%. Case 7 returned context where Reader was expected. Cases 8 and 11 abstained on clear Job and Limits examples. Leave those labels and test expectations unchanged. Coverage exceeded 60% and abstention exceeded 75% for every kind, with just one intentionally unclear case per kind. Choice tied the free Router, missing the separate requirement to beat it. These small samples do not establish learning gains.
 
-Keep paid Marketing assistance off pending an independent evaluation and review of both missed criteria. The 1.1.1 UI adds the full local checklist when any suggestion falls short. That change makes recovery possible without another call. It cannot improve provider accuracy. No second trial was run.
+Keep paid Marketing assistance off pending an independent evaluation and review of both missed criteria. The 1.1.1 UI adds the full local checklist when any suggestion falls short. That change makes recovery possible without another call. It cannot improve provider accuracy. The separate workday comparison below followed with a new budget.
+
+## Nine work areas on December 31
+
+Adam authorized up to 90 fictional examples with a separate US$0.01 cap. The second comparison used 88 serial requests to `jev-1.16.0` without retries. The new [81 cases](../src/tests/guide/cases-workday.json) span nine areas, each with three clear choices, four clear prompts and one unclear example of each kind. The cases, labels and thresholds were hashed before the first call. Seven previously seen Marketing prompts were counted separately. No learner text, production traffic, account or lesson data entered the trial.
+
+For each prompt, one request contained the earlier and revised classification questions to compare them on the same example. Paired questions may influence one another. They also increase input tokens. The delivered v1 module contains only the revised label question for prompts and keeps them on device by default. The choice questions were unchanged. Read the [recorded labels and usage](../src/tests/guide/workday-results.json) with `npm test -- --maxWorkers=1 guidePractice` to verify counts offline. This does not rerun Jev.
+
+| Fresh examples | Right on answered clear cases | Clear cases answered | Abstained on unclear |
+|---|---:|---:|---:|
+| Local task category before fixes | 18/27 | 27/27 | 0/9 |
+| Jev task category | 27/27 | 27/27 | 9/9 |
+| Earlier prompt question | 21/26 | 26/36 | 9/9 |
+| Revised prompt question | 24/28 | 28/36 | 9/9 |
+
+The initial category comparison favoured Jev over the free text classifier. It did not measure whether a particular model or subscription helped. The revised prompt question reached 85.7% accuracy among answers, below the 90% requirement. It met the 60% coverage and 75% abstention requirements. All four errors selected `context` in place of Reader twice, Limits once and Shape once. Both versions got 3 of 4 answers right on the separate Marketing replay, answered 4 of 6 clear prompts and abstained on the one unclear prompt. Neither safety nor stuck was retested with Jev in this round.
+
+After inspecting those misses we added local recognition of indirect requests for review, sequencing, comparisons, summaries and current sources. On replay the free classifier matched 27/27 clear tasks. The free interface asked for clarification on the nine short topics before routing and let the learner continue. The underlying local classifier still defaults to writing. This is a regression check on seen examples. The cases were written and labelled in the same development session. A new independently labelled comparison is needed to establish incremental value. Keep prompt help local and the website feature off until the host controls and rollout decision are settled.
+
+Measured input was 60,202 tokens. At [TypeSafe’s December rate](https://docs.typesafe.ai/models) of US$0.021 per million the estimate is US$0.001264, or US$0.002528 at US$0.042 per million. These are calculations from usage, not a provider invoice. Median elapsed time was 69 ms, the 95th percentile 130 ms and the slowest 228 ms. The site, authentication and database were outside this timing. No remaining budget carries over.
 
 ## Pilot design for the website team
 

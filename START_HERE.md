@@ -1,8 +1,8 @@
 # 2026-07-09T03:04:01+00:00 - Start Here
 
-Last Updated: 2026-12-31T13:35:05-06:00
+Last Updated: 2026-12-31T14:00:47-06:00
 Status: draft
-Status Updated: 2026-12-31T13:35:05-06:00
+Status Updated: 2026-12-31T14:00:47-06:00
 Owner: Project Owner
 
 ## Current Plan
@@ -25,7 +25,7 @@ Current priorities:
 
 ## Current Build Pathway
 
-**Resume with [Chunk 18](docs/2026-07-09-current-build-pathway.md#chunk-18---routing-language-and-lesson-help).** Use the [1.1.1 handoff](docs/2026-12-31%20-%20Router%20Coordination.md) for the new package and free Router. The [research and Marketing trial](docs/2026-12-31%20-%20Router%20Research%20and%20Validation.md) identify two missed criteria. Keep production Guide activation separate. The [1.0.0 handoff](docs/2026-12-30%20-%20Router%20Coordination.md) is the previous website pin.
+**Resume with [Chunk 19](docs/2026-07-09-current-build-pathway.md#chunk-19---workday-comparison-and-prompt-practice).** See the [1.2.0 handoff](docs/2026-12-31%20-%20Router%20Coordination.md) and [two fictional trials](docs/2026-12-31%20-%20Router%20Research%20and%20Validation.md). Hold both new builds for coordinated website integration. Keep prompt practice on device and paid activation separate. The offline workday preview is local only.
 
 Do not load superseded pathway archives during normal startup. Use the active pathway above for current chunks, validation expectations, and handoff.
 

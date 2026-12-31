@@ -1,6 +1,6 @@
 # 2026-07-09T03:04:01+00:00 - AI Task Router
 
-Last Updated: 2026-12-30T18:10:35-06:00
+Last Updated: 2026-12-31T13:58:53-06:00
 
 Describe a task, select the tools and plans you have, and set the privacy level. The OldSkoolAI router recommends a starting tool and mode, explains the first step, and gives you a prompt to copy. You can compare routes or save a plan in this browser. No sign-in is required.
 
@@ -112,9 +112,15 @@ After `npm run build`, run `node scripts/check-everyday-routes.mjs` for 240 mobi
 
 For the website use `node scripts/website-release.mjs candidate` for local review and `node scripts/website-release.mjs release` for an approved clean source revision. The default root build is for local testing.
 
+### Try a workday offline
+
+Run `node scripts/build-workday-preview.mjs` after installing dependencies and open `build/workday/index.html` in a browser. Plan your day, compare two options or draft a follow-up. Change one detail, copy only what you intend to share and check the resulting answer yourself. This separate local preview uses the Guide’s prompt editor and fixed coaching tips. It cannot access your accounts or use Jev. Drafts live in the open tab. Reloading restores the examples. Anything you choose to copy goes to your operating system clipboard.
+
+Run `node scripts/check-workday-preview.mjs` with Playwright Chromium installed. This checks the single file offline, including narrow screens, denied clipboard access and draft reset. Keep this preview outside website releases.
+
 ### OldSkoolAI release and Your AI Guide
 
-The [latest handoff](docs/2026-12-31%20-%20Router%20Coordination.md) lists the Guide 1.1.1 and static pins. See [design research and tests](docs/2026-12-31%20-%20Router%20Research%20and%20Validation.md) for the free classifier comparison and Marketing trial limits.
+The [latest handoff](docs/2026-12-31%20-%20Router%20Coordination.md) lists the Guide 1.2.0 and static pins. See [design research and tests](docs/2026-12-31%20-%20Router%20Research%20and%20Validation.md) for the free classifier comparison and the two fictional trials. Prompt practice stays local by default.
 
 Use the [single-source build and revision check](docs/deployment-guide.md) and [initial rescue inventory](docs/2026-12-30%20-%20Router%20Release%20Protection.md). The [Guide contract](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md) describes the separate learner component, four decision types, website-only progression and return links. See the [cost model and limitations](docs/2026-12-30%20-%20Guide%20Evaluation.md). The older Jev demo below is separate and does not enforce course eligibility.
 

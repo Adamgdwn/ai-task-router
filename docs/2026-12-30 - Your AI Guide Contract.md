@@ -1,12 +1,12 @@
 # Your AI Guide integration contract
 
-Last Updated: 2026-12-31T13:33:54-06:00
+Last Updated: 2026-12-31T13:58:53-06:00
 Status: active
 Owner: Router maintainer and OldSkoolAI website maintainer
 
 ## Scope and ownership
 
-Package 1.1.1 keeps the version 1 endpoint, request fields, labels and response schema. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the two release windows. Keep the public static Router independent and available offline.
+Package 1.2.0 keeps the version 1 endpoint, request fields, labels and response schema. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the combined website release. Keep the public static Router independent and available offline.
 
 The old optional demo in `src/ui/state/quickRoute.ts` uses `credentials: "omit"` and `/api/classify`. Its optional Pages function enforces a different quota and has no course check. Do not mount that function on OldSkoolAI or enable either legacy flag. The website receives a reviewed version of the pure question and parser code, not a second endpoint. Use the separate v1 client for the authenticated experience.
 
@@ -14,12 +14,26 @@ The old optional demo in `src/ui/state/quickRoute.ts` uses `credentials: "omit"`
 
 Run `npm ci` from a clean checkout of the approved Router revision, then `node scripts/build-guide-kit.mjs --release`. This checks the package against a TypeScript consumer and creates a private ESM tarball and `SHA256SUMS` in `build/guide/v1-*-package/`. Verify with `sha256sum -c SHA256SUMS` there and compare with the separately supplied digest. The enclosed `receipt.json` must show the expected commit, version, lockfile digest, file hashes, `dirty: false` and `previewOnly: false`. Pin the verified archive with a file dependency and commit the website lockfile after review. React 19 is a peer. Zod is pinned to 4.6.7. The default command without `--release` creates only a local preview.
 
-- Server import `@oldskoolai/guide/policy` exports `guideRequest`, `guideResponse`, `guideModelInput` and `interpretGuide`. On the website, validate with `guideRequest.safeParse(body)`, verify authorized scope, and reserve usage. Only then use `guideModelInput(parsed.data)` as the body for the [TypeSafe API](https://docs.typesafe.ai/api). The website owns provider transport. Pass the original validated kind and raw provider response to `interpretGuide(kind, raw)`. Reconcile its `tokens` privately and return only `result`. Never log thrown schema details. Recheck grant validity if access can change during a check.
+- Server import `@oldskoolai/guide/policy` exports `pilotKinds`, `guideRequest`, `guideResponse`, `guideModelInput` and `interpretGuide`. On the website, validate with `guideRequest.safeParse(body)`, verify authorized scope, and reserve usage. Only then use `guideModelInput(parsed.data)` as the body for the [TypeSafe API](https://docs.typesafe.ai/api). The website owns provider transport. Pass the original validated kind and raw provider response to `interpretGuide(kind, raw)`. Reconcile its `tokens` privately and return only `result`. Never log thrown schema details. Recheck grant validity if access can change during a check.
 - Client import `@oldskoolai/guide/client` exports `YourAiGuide` and `GuideProps`. Import `@oldskoolai/guide/guide.css` once. Mount from a client wrapper. Pass `access="standard"`, `"available"` or `"assessment"` from the website, a verified context and a known internal `returnPath`. Use `localOnly` when external processing is barred. Supply `resourceFor` to resolve only a server-approved resource from an allowed label and `onChoose` for an explicit handoff. Do not pass text through a URL, navigation log or analytics. Keep the website switch off until the host checks and privacy review pass.
 - In the standalone repository `src/guide/RouterGuide.tsx` adapts the choice to the existing local Router controller without populating it with saved work. The exercise shell under `src/tests/guide` is test-only. Its access toggles are fictional. The live free bundle imports neither component.
 - For mock-only evaluation, `node scripts/check-guide-preview.mjs` starts and stops a loopback test server and intercepts all Guide requests. Set `GUIDE_WEBKIT` to an available Playwright WebKit executable to add that engine. Never attach a production credential to the fixture.
 
-### Lesson-specific help in package 1.1.0
+### Scope in 1.2.0
+
+The v1 protocol still describes four possible kinds. This release keeps **Check my prompt** local by default for everyone. Only `choose`, `safety` and `stuck` appear in the frozen `pilotKinds` export. A supported kind does not grant a learner permission or authorize rollout. When disabled, keep the website switch off. In a narrower trial require a permitted course, lesson and kind. A context-free request must never bypass a trial limited to specific lessons.
+
+Claude Code should enforce this on the server immediately after successful parsing and **before** preparing provider input, reserving usage or contacting TypeSafe. Import `pilotKinds` from `@oldskoolai/guide/policy`. Retain the website’s own grant, switch, scope and budget checks. A forged or outdated client can send a valid v1 prompt directly.
+
+```ts
+if (!pilotKinds.includes(parsed.data.kind)) return refuse(403, 'forbidden');
+```
+
+On the client, omit `remoteKinds` for the defaults or pass a narrower list, including `[]` for device-only help. Use the same approved subset on the server. Override all four only in a mock fixture. A change of scope cancels outstanding requests and clears the form and consent. Eligibility and consent still apply separately.
+
+The local prompt exercise looks only for explicit lesson headings at the start of lines. Empty fields and simple placeholders such as `___` and `TBD` get a question first. Job takes priority. A learner can pick any of eight parts and move to the matching text or append a blank heading. The form never fills an answer. It does not require every part, infer factual accuracy or certify that a prompt is complete.
+
+### Lesson-specific help from package 1.1.0
 
 Both new props are optional. The host selects a starting kind through `initialKind`. A missing or invalid value opens `choose`. Prefer `prompt` for drafting, `safety` for a sharing decision and `stuck` when the learner opens a hint. The learner can still switch. A changed host default, lesson, access, return path or local-only setting resets the form and cancels pending work. Editing the text or switching the menu clears consent and the previous answer. Never prefill text.
 
@@ -34,7 +48,7 @@ The host can pass `hintFor` in the client wrapper. It receives only a validated 
 />
 ```
 
-Keep the six machine labels. Learners see Job or Why for `goal`, Reader for `audience`, Role, Background or Facts for `context`, Shape for `format` and Limits for `constraints`. The `verification` label points to a separate check after the answer. A label suggests one area to consider. It cannot diagnose which of several parts is missing.
+Keep the six machine labels. Learners see Job or Why for `goal`, Reader for `audience`, Shape for `format` and Limits for `constraints`. The `verification` label points to a separate check after the answer. For an experimental `context` reply, ask which detail matters and offer all eight parts. That broad label was unreliable in the second trial. A label suggests one area to consider. It cannot diagnose which of several parts is missing.
 
 From 1.1.1, every prompt tip also offers an optional eight-part self-check. It works after a local tip, an uncertain answer or a provider suggestion. Opening it and returning to the draft cost nothing and send nothing. A request blocked as assessed work receives neither the checklist nor a hint. This fallback does not change the classifier. Review the [Marketing trial](2026-12-31%20-%20Router%20Research%20and%20Validation.md) before considering activation.
 
@@ -94,7 +108,7 @@ HTTP 200
 {"version":1,"kind":"choose","status":"ok","label":"analysis","current":false,"citations":false}
 ```
 
-A fictional prompt in the Marketing first-prompts lesson, using a fresh key
+Mock protocol example only. A fictional prompt in Marketing would receive 403 before reservation under the current pilot. The following 200 illustrates the schema for an isolated test with that kind allowed.
 
 ```json
 {"version":1,"kind":"prompt","description":"Write an update for the fictional Cedar Fair.","context":{"track":"work-marketing","lesson":"first-prompts"},"consent":true,"sensitivity":"public"}
@@ -139,9 +153,10 @@ Server times out by 3.5 seconds for the provider. Browser stops at 4.5 seconds. 
 1. Exercise each row of the grant table with real session verification in a non-production test environment and fake provider. Test valid, expired, revoked, refunded, pending claim, cross-track, nonexistent lesson, preview and known denied contexts. Verify there is no form at assessed steps, and direct answer requests fail the shared server validator without a reservation. Check provider call counts, including a stale open tab after revocation.
 2. Reject absent/false consent, unexpected keys, forged identity or authorization flags, unsafe origin, large and chunked bodies, private data and attachment attempts. Verify no sensitive body in logs, URLs or telemetry. Check real session cookies never reach TypeSafe.
 3. Race two tabs on the last credit and repeat a key. Check per-day reset, global stop, provider 429, timeout, malformed output, no automatic retry and zero charge on preflight rejection.
-4. On a staging site use mock responses for four remote kinds plus site-only progression, uncertainty, fallback, offline use and interrupted navigation. Test keyboard, mobile wrapping, screen-reader status, return-to-course links and no assessment answers. Re-run the free website baseline independently. The Router tests do not prove website enforcement.
+4. In isolated compatibility tests mock all four kinds. In staging enforce the narrower pilot list. Exercise site-only progression, uncertainty, fallback, offline use and interrupted navigation. Test keyboard, mobile wrapping, screen-reader status, return-to-course links and no assessment answers. Re-run the free website baseline independently. The Router tests do not prove website enforcement.
 5. Confirm the 862-character lesson example fits in prompt mode. Cover both limits and one character over. Verify that a submitted next-lesson request is refused before charging. Test the free app fragment with a real lesson and hostile destinations.
 6. Keep the fictional evaluation sets, pass marks and separate count of local blocks. Compare with the free classifier at the same revision. Report ties. Do not assert an improvement from label agreement alone.
 7. Check that the initial kind and approved hint belong to the active lesson. Exercise a blank hint, an unavailable check, a late reply after a lesson change and an inaccessible resource. Verify per-click disclosure, consent reset, prompt editing and no stored text. Maintain an independently working free Router.
+8. Confirm that a paid user with an otherwise valid prompt request gets 403, no provider call and no reservation. Try a disabled course and missing context during a course-limited pilot. Simulate revocation during a request and a scope change after consent. Verify the default prompt flow makes zero requests, handles placeholders and preserves the rest of a multiline draft.
 
 See [the Guide evaluation and rollout notes](2026-12-30%20-%20Guide%20Evaluation.md). Relevant references include [Supabase getUser](https://supabase.com/docs/reference/javascript/auth-getuser), [OWASP authorization checks](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), and TypeSafe's [Choice](https://docs.typesafe.ai/primitives/choice), [Noul](https://docs.typesafe.ai/primitives/noul) and [confidence](https://docs.typesafe.ai/confidence) guidance.

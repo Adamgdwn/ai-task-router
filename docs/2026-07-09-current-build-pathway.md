@@ -1,15 +1,15 @@
 # 2026-07-09T03:04:01+00:00 - Current Build Pathway
 
 Document ID: PATH-ENG-002
-Version: 1.28.0
+Version: 1.29.0
 Status: active
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
 Last Reviewed: 2026-12-31
 Next Review: During the next substantial build session
-Last Updated: 2026-12-31T13:35:05-06:00
-Status Updated: 2026-12-31T13:35:05-06:00
+Last Updated: 2026-12-31T14:00:47-06:00
+Status Updated: 2026-12-31T14:00:47-06:00
 
 ## Purpose
 
@@ -468,10 +468,20 @@ Owner: Router maintainer
 
 Guide 1.1.1 and the free Router are pinned to `3fd007b`. The [research and validation](2026-12-31%20-%20Router%20Research%20and%20Validation.md) cover routing language, learner control, the local prompt checklist and the Marketing trial. The [handoff](2026-12-31%20-%20Router%20Coordination.md) identifies the two remaining evaluation gaps. No change to website code or production settings.
 
+### Chunk 19 - Workday comparison and prompt practice
+
+Status: task complete
+Status Updated: 2026-12-31T14:00:47-06:00
+Owner: Router maintainer
+
+Guide 1.2.0 and free Router source are pinned to `6b900c6`. A second authorized comparison covered nine work areas. Based on the [results](2026-12-31%20-%20Router%20Research%20and%20Validation.md), default prompt checks stay local. Learners can focus and revise any of the eight parts. Short vague topics in the free Router get one chance to clarify. A separate local preview explores three daily routines. It shares the editor and works offline. See the [handoff](2026-12-31%20-%20Router%20Coordination.md) for the combined website release, server requirements and previous pin. Publication, provider activation and website changes are outside this chunk.
+
 ## Validation Log
 
 | Timestamp | Command | Result | Notes |
 |---|---|---|---|
+| 2026-12-31T14:00:47-06:00 | Release and local integration checks | pass | 442 unit, 9 script, 15 browser, 324 mobile cases. Three Guide engines, three workday viewport widths, 247 host tests with the new policy substituted. Identical outputs from two builds. |
+| 2026-12-31T14:00:47-06:00 | Authorized comparison | mixed | 88 fictional requests, 60,202 input tokens. Jev chose 27/27 clear categories. Prompt precision 24/28 fell below 90%. Seen-task free replay 27/27. No activation. |
 | 2026-12-31T13:35:05-06:00 | Clean build, scan, unit, script, browser and packaging checks | pass | 435 unit, 9 script, 14 workflows, 294 routing cases and three Guide engines. Two identical releases. Host endpoint and lesson tests with the extracted policy passed. |
 | 2026-12-31T13:35:05-06:00 | Paid Marketing trial | mixed | 26 authorized fictional checks. Prompt accuracy and comparison with local choice missed the pre-set targets. No repeat calls. |
 | 2026-12-30T21:49:24-06:00 | Clean npm install, unit and script suites, browser workflows, build, scan, Guide and static release scripts | pass | Identical hashes on two builds. Mounted offline smoke passed. Corrected the mobile test to use the visible My AI Tools tab. |
@@ -700,7 +710,7 @@ The active pathway now includes a chunk queue and six plan chunks with objective
 
 ## Next Handoff
 
-2026-12-31T13:35:05-06:00 — Use the [1.1.1 handoff](2026-12-31%20-%20Router%20Coordination.md). Coordinate the static and Guide pins independently. Marketing needs a fresh evaluation. Keep the production switch and credentials with the website team.
+2026-12-31T14:00:47-06:00 — Coordinate both `6b900c6` artifacts when website work is ready. The [handoff](2026-12-31%20-%20Router%20Coordination.md) includes the server allowlist, rollback and limits of simulated tests. Keep consent and access enforcement on the website. A new Jev comparison needs fresh approval and independently labelled tasks.
 
 ### Prior handoff
 
