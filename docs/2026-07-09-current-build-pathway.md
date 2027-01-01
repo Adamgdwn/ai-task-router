@@ -1,15 +1,15 @@
 # 2026-07-09T03:04:01+00:00 - Current Build Pathway
 
 Document ID: PATH-ENG-002
-Version: 1.30.0
+Version: 1.31.0
 Status: active
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
-Last Reviewed: 2026-12-31
+Last Reviewed: 2027-01-01
 Next Review: During the next substantial build session
-Last Updated: 2026-12-31T23:38:10-06:00
-Status Updated: 2026-12-31T14:00:47-06:00
+Last Updated: 2027-01-01T10:32:48-06:00
+Status Updated: 2027-01-01T10:32:48-06:00
 
 ## Purpose
 
@@ -38,7 +38,8 @@ Use this file for current chunks, validation notes, and handoff. Superseded path
 | Owner routing feedback | task complete | Cost chart points now expose hover/focus values; routing detail shows explicit decisions, reasons, checks, and upgrade triggers; complex build requests split build-stage detail into concrete build items instead of collapsing into prompting only. Average-person routing probes now keep ordinary phrases like "build an itinerary" out of software-build routing unless the task asks for an app, tool, code, automation, workflow, or build slice. Best Options now shows stage paths without a hidden disclosure, lets the user choose which route to accept, and counts Accepted or Edited saved routes in local impact. Legacy Deferred or Rejected saves are explicitly excluded and link directly to Past Choices for review. |
 | Compact active pathway extraction | task complete | The active pathway is now this compact file; the long `2026-07-03` pathway is archive-only. |
 | Retired pathway de-reference | task complete | No active docs, required-doc lists, or governance checks reference the retired pathway filename. |
-| Active chunk | 20, Guide 1.3.0 | Local module only. The website session owns installation, integrated checks and release. |
+| Installed builds | Live on OldSkoolAI | Your AI Guide 1.3.0 at `0a0c107` and the free Router at `6b900c6`. |
+| Active chunk | 21, release verification | Both release commands check the commit against GitHub main. Review builds remain available offline. |
 
 ## Product Boundary
 
@@ -104,6 +105,10 @@ Keep each chunk small enough to finish, validate, commit, and hand off without l
 | 15 | OldSkoolAI website | complete | Verified public release | Website and campaign links, scoped installation, analytics exclusion and live browser tests. |
 | 16 | Release protection and Guide preview | local checks complete | Task complete | Verify website artifacts and both Git revisions, deliver mock-only learner assistance and contract. |
 | 17 | Pinned Guide and lesson return | task complete | Task complete | Implement the seven requested changes and test both artifacts from committed files. |
+| 18 | Routing language and lesson help | task complete | Task complete | Guide 1.1.1 and Router baseline. |
+| 19 | Workday comparison and prompt practice | task complete | Task complete | Guide 1.2.0 and the current free Router. |
+| 20 | Prepared lesson answers for I’m stuck | live | Integration complete | Guide 1.3.0 installed on OldSkoolAI. |
+| 21 | Verify release source on GitHub | task complete | Task complete | Stop a release when the exact commit cannot be verified on GitHub main. |
 
 ## Plan Chunks
 
@@ -478,17 +483,26 @@ Guide 1.2.0 and free Router source are pinned to `6b900c6`. A second authorized 
 
 ### Chunk 20 - Prepared lesson answers for I’m stuck
 
-Status: task complete
-Status Updated: 2026-12-31T23:38:10-06:00
+Status: installed and live
+Status Updated: 2027-01-01T10:32:48-06:00
 Owner: Router maintainer
 
-Package the optional server list, id-only replies, lesson hints, folded alternatives and consent in [Guide 1.3.0](2026-12-30%20-%20Your%20AI%20Guide%20Contract.md#prepared-answers-in-130). Keep all other modes, privacy screening and the 1.2.0 free Router unchanged. Deliver a clean local pin and archive with a receipt. No push, website changes, paid requests or publication. The website team handles the privacy notice, server lookup, cost reservation, installation, access tests and release.
+[Guide 1.3.0](2026-12-30%20-%20Your%20AI%20Guide%20Contract.md#prepared-answers-in-130) has been live on OldSkoolAI since January 1, 2027. It adds prepared answers for I’m stuck, lesson hints, folded alternatives and updated consent. Other modes, privacy screening and the free Router are unchanged.
+
+### Chunk 21 - Verify release source on GitHub
+
+Status: task complete
+Status Updated: 2027-01-01T10:32:48-06:00
+Owner: Router maintainer
+
+The live builds are pinned by `guide-v1.3.0` (`0a0c107`) and `router-2026-12-31` (`6b900c6`). Both builders require a clean checkout and verify the exact commit against GitHub's current main history. Unpublished commits and failed lookups stop the release before any files are built. The [release rules](../AGENTS.md#router-and-guide-releases) cover tagging, handoff, installation and rollback.
 
 ## Validation Log
 
 | Timestamp | Command | Result | Notes |
 |---|---|---|---|
-| 2026-12-31T23:38:10-06:00 | Local Guide 1.3.0 | pass | 457 unit tests, 9 script checks, TypeScript consumer and three browser engines with simulated replies. All 63 lesson lists at website 5d65892 accepted. No live accuracy claim. |
+| 2027-01-01T10:32:48-06:00 | Website `npm run -s check:router` and Router tests | pass | Both installed pins returned `OK`. 457 unit tests and 12 script tests passed. Both builders rejected a local commit despite a misleading tracking ref. The shared check rejected an unreachable remote and accepted older commits on main. |
+| 2026-12-31T23:38:10-06:00 | Guide 1.3.0 build tests | pass | 457 unit tests, 9 script checks, TypeScript consumer and three browser engines with simulated replies. All 63 lesson lists at website 5d65892 accepted. No live accuracy claim. |
 | 2026-12-31T14:00:47-06:00 | Release and local integration checks | pass | 442 unit, 9 script, 15 browser, 324 mobile cases. Three Guide engines, three workday viewport widths, 247 host tests with the new policy substituted. Identical outputs from two builds. |
 | 2026-12-31T14:00:47-06:00 | Authorized comparison | mixed | 88 fictional requests, 60,202 input tokens. Jev chose 27/27 clear categories. Prompt precision 24/28 fell below 90%. Seen-task free replay 27/27. No activation. |
 | 2026-12-31T13:35:05-06:00 | Clean build, scan, unit, script, browser and packaging checks | pass | 435 unit, 9 script, 14 workflows, 294 routing cases and three Guide engines. Two identical releases. Host endpoint and lesson tests with the extracted policy passed. |
@@ -719,7 +733,7 @@ The active pathway now includes a chunk queue and six plan chunks with objective
 
 ## Next Handoff
 
-2026-12-31T14:00:47-06:00 — Coordinate both `6b900c6` artifacts when website work is ready. The [handoff](2026-12-31%20-%20Router%20Coordination.md) includes the server allowlist, rollback and limits of simulated tests. Keep consent and access enforcement on the website. A new Jev comparison needs fresh approval and independently labelled tasks.
+2027-01-01T10:32:48-06:00 — Both installed builds match their GitHub tags. Use the [release rules](../AGENTS.md#router-and-guide-releases) for the next change. Keep consent and access enforcement on the website. A new Jev comparison needs fresh approval and independently labelled tasks.
 
 ### Prior handoff
 

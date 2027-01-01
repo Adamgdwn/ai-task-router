@@ -1,10 +1,11 @@
-// Release tooling never writes to the website, Git, a provider or the network.
+// Only a release requires a live GitHub check. No website writes or deployment.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import { requireGitHubMain } from './github-main.mjs';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
 const baseline = new URL('../release/oldskoolai-2026-12-30.json', import.meta.url);
@@ -93,7 +94,10 @@ export function verifyRevision(site, ref, receipt) {
 function pack(candidate) {
   const dirty = Boolean(git('status', '--porcelain', '--untracked-files=all'));
   const revision = git('rev-parse', 'HEAD');
-  if (!candidate) assert(!dirty, 'A release requires a clean checkout of the approved commit. Use candidate for review.');
+  if (!candidate) {
+    assert(!dirty, 'A release requires a clean checkout of the approved commit. Use candidate for review.');
+    requireGitHubMain(revision, source);
+  }
   const out = join(source, 'build', 'oldskoolai');
   mkdirSync(out, { recursive: true });
   const root = mkdtempSync(join(out, candidate ? 'candidate-' : 'release-'));

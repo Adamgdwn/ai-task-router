@@ -1,5 +1,7 @@
 # 2026-07-09T03:04:01+00:00 - Agent Instructions
 
+Last Updated: 2027-01-01T10:32:20-06:00
+
 ## Normal Startup
 
 For ordinary scoped work:
@@ -58,6 +60,20 @@ bash scripts/governance-preflight.sh
 - In the active plan document, label active and planned chunks clearly and keep the document's existing heading pattern.
 - Timestamp material work, decisions, validation, and handoffs.
 - Update the active plan named by `START_HERE.md` when the active plan, status, or next chunk changes.
+
+## Router and Guide releases
+
+This public repository records the source on GitHub `main`. The website's `main` records what is live. Builds flow from here to the website. Never bring website code, lessons or answers into this repository.
+
+A published tag means the build is ready for installation. Use annotated tags such as `guide-v1.3.0` and `router-2026-12-31`. For a second Router build that day, use `router-2026-12-31.2`. Never move or reuse a tag. Give a fix a new version or date suffix.
+
+1. Commit and test the change, then push the approved source to `main`. Push only approved refs by name.
+2. In a clean checkout of that exact commit, run `node scripts/build-guide-kit.mjs --release` or `node scripts/website-release.mjs release`. Both require a live check against GitHub's main history. If verification fails, resolve it before building. For review, omit `--release` for the Guide or use `candidate` for the Router.
+3. Verify the build and receipt before tagging that commit. Push only the new tag. Hand over the artifact, receipt, tag and full commit. State which browser request fields, responses, data sent to TypeSafe and consent wording changed, including when they stayed the same.
+
+The website team runs `npm run check:router` before installation, installs only a tagged build with its receipt and keeps one current Router receipt in `docs/evidence`. Changes to data sent to TypeSafe require a privacy page update in the same release. Test the integration and run the check again before release. A newer available tag is informational. `STOP` blocks release. Retry `NOT CHECKED` until GitHub verification succeeds. The check verifies files and source history. Compatibility still needs testing.
+
+The website team records requests in its own docs for Adam to pass on. Include any new or renamed lesson that links to the Router. Website tests should fail until the Router recognises it. To roll back, reinstall the last working tagged build with its receipt. Never patch generated files.
 
 ## Fundamentals-First AI Coding
 

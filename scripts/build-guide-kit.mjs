@@ -7,6 +7,7 @@ import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
+import { requireGitHubMain } from './github-main.mjs';
 import { inventory } from './website-release.mjs';
 
 assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--release'),
@@ -14,7 +15,6 @@ assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2
 const release = process.argv[2] === '--release';
 const version = release ? '1.3.0' : '1.3.0-preview.1';
 const root = resolve('build', 'guide');
-mkdirSync(root, { recursive: true });
 const entries = { policy: 'server/guideDecisions.ts', client: 'src/guide/YourAiGuide.tsx' };
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const rev = git('rev-parse', 'HEAD');
@@ -24,7 +24,11 @@ function checkSource() {
   assert.equal(git('rev-parse', 'HEAD'), rev, 'Source revision changed during build');
   assert(!git('status', '--porcelain', '--untracked-files=all'), 'Release requires a clean committed checkout');
 }
-if (release) checkSource();
+if (release) {
+  checkSource();
+  requireGitHubMain(rev, process.cwd());
+}
+mkdirSync(root, { recursive: true });
 const outDir = mkdtempSync(join(root, 'v1-'));
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 for (const name of ['vite', '@vitejs/plugin-react', 'typescript', 'zod', 'react']) {
