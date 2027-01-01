@@ -12,7 +12,7 @@ import { inventory } from './website-release.mjs';
 assert(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === '--release'),
   'Use node scripts/build-guide-kit.mjs [--release]');
 const release = process.argv[2] === '--release';
-const version = release ? '1.2.0' : '1.2.0-preview.1';
+const version = release ? '1.3.0' : '1.3.0-preview.1';
 const root = resolve('build', 'guide');
 mkdirSync(root, { recursive: true });
 const entries = { policy: 'server/guideDecisions.ts', client: 'src/guide/YourAiGuide.tsx' };
@@ -96,6 +96,13 @@ const long = { ...request, description: 'Create a fictional employee welcome not
 assert.deepEqual(Object.keys(policy.guideModelInput(long).questions), ['label']);
 assert(!policy.guideRequest.safeParse({ ...long, kind: 'choose' }).success);
 assert(policy.guideResponse.safeParse({ version: 1, kind: 'prompt', status: 'ok', label: 'audience' }).success);
+const lesson = { questions: [{ id: 'a7', question: 'Where do I start?' }] };
+const stuck = { ...request, kind: 'stuck', description: 'Which document should I start with?' };
+assert.equal(policy.guideModelInput(stuck, lesson).questions.pick.criteria.a7, lesson.questions[0].question);
+assert(!policy.guideRequest.safeParse({ ...stuck, ...lesson }).success);
+const pick = { type: 'choice', choice: 'a7', confidence: 0.4, probabilities: { a7: 0.6, none: 0.4 } };
+assert.deepEqual(policy.interpretGuide('stuck', { answers: { pick }, usage: { input_tokens: 120 } }, lesson),
+  { result: { version: 1, status: 'ok', kind: 'stuck', answer: 'a7' }, tokens: 120 });
 const smoke = join(outDir, 'consumer.ts');
 writeFileSync(smoke, [
   'import { guideRequest, guideModelInput, interpretGuide, pilotKinds } from "@oldskoolai/guide/policy";',
@@ -105,6 +112,18 @@ writeFileSync(smoke, [
   'const lesson: GuideProps = { access: "available", initialKind: "prompt", hintFor: ({ label }) => label === "example" ? "Check the example." : undefined };',
   'const result = interpretGuide(guideRequest.parse({}).kind, {});',
   'const input = guideModelInput({});',
+  'import type { PreparedQuestion } from "@oldskoolai/guide/policy";',
+  'const questions: readonly PreparedQuestion[] = [{ id: "a7", question: "Where do I start?" }];',
+  'const prepared = guideModelInput({}, { questions });',
+  'const choice = interpretGuide("stuck", {}, { questions }).result;',
+  'if (choice.status === "near") choice.answers.map(id => id.toUpperCase());',
+  'const hints = { example: "One", first_step: "Two", verification: "Three", terminology: "Four" };',
+  'YourAiGuide({ access: "available", hintFor: ({ label }) => hints[label] });',
+  'const titles = new Map<string, string>();',
+  'YourAiGuide({ access: "available", hintFor: ({ answer }) => answer ? titles.get(answer) : undefined });',
+  'const byId: GuideProps["hintFor"] = d => d.answer !== undefined ? titles.get(d.answer) : hints[d.label];',
+  'YourAiGuide({ access: "available", hintFor: byId });',
+  'YourAiGuide({ access: "available", noAnswer: "Try another question.", hintFor: d => d.answer !== undefined ? { title: d.answer, text: "Hint" } : hints[d.label] });',
 ].join('\n'));
 try {
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--ignoreConfig', '--noEmit', '--strict',

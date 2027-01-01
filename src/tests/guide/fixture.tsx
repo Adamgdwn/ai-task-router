@@ -17,6 +17,8 @@ function GuideFixture() {
   const [returned, setReturned] = useState(false);
   const [unsafe, setUnsafe] = useState(false);
   const [lesson, setLesson] = useState(false);
+  const [prepared, setPrepared] = useState(false);
+  const [calls, setCalls] = useState<string[]>([]);
   const [pilot, setPilot] = useState(false);
   useEffect(() => {
     if (setup.status === "ready" && !setup.dirty) {
@@ -35,13 +37,22 @@ function GuideFixture() {
     <button onClick={() => routing.toggleRequestedSource("example")}>Source fixture</button>
     <button onClick={() => setUnsafe(!unsafe)}>Untrusted link fixture</button>
     <button onClick={() => setLesson(!lesson)}>Lesson fixture</button>
+    <button onClick={() => { setPrepared(!prepared); setCalls([]); }}>Prepared fixture</button>
+    {prepared && <output id="lookups">{calls.join(",")}</output>}
     <button onClick={() => setPilot(!pilot)}>Pilot fixture</button>
     {returned && result ?
       <FirstStep result={result} option={result.selectedRoute} routing={routing} setup={setup} edit={() => setReturned(false)} /> :
       <RouterGuide access={access} routing={routing} context={{ track: "work-marketing", lesson: "first-prompts" }}
-        initialKind={lesson ? "prompt" : undefined}
+        initialKind={prepared ? "stuck" : lesson ? "prompt" : undefined}
         remoteKinds={pilot ? undefined : ["choose", "prompt", "safety", "stuck"]}
-        hintFor={lesson ? ({ label }) => label === "example" ? "Compare the two poster titles. Which one names the reader?" : " " : undefined}
+        noAnswer={prepared ? "None of our answers fits that. Try other words." : undefined}
+        hintFor={prepared ? ({ answer }) => {
+          if (!answer) return;
+          setCalls(ids => [...ids, answer]);
+          if (answer === "a7") return { title: "Where do I start?", text: "Read the first note." };
+          if (answer === "page-length") return { title: "How long can it be?", text: "Look for the word limit." };
+          if (answer === "plain") return "A plain lesson hint.";
+        } : lesson ? ({ label }) => label === "example" ? "Compare the two poster titles. Which one names the reader?" : " " : undefined}
         onResults={() => setReturned(true)} returnPath={unsafe ? "//external.invalid" : "/learn/work/marketing/first-prompts"}
         nextLesson={{ title: "Reviewing outputs", path: unsafe ? "//external.invalid" : "/learn/work/marketing/reviewing-outputs" }}
         resourceFor={() => ({ title: "Practice example", path: unsafe ? "/account/../other" : "/learn/work/marketing/what-ai-can-do" })} />}

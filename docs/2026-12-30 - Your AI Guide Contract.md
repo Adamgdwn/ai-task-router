@@ -1,12 +1,12 @@
 # Your AI Guide integration contract
 
-Last Updated: 2026-12-31T13:58:53-06:00
+Last Updated: 2026-12-31T23:38:10-06:00
 Status: active
 Owner: Router maintainer and OldSkoolAI website maintainer
 
 ## Scope and ownership
 
-Package 1.2.0 keeps the version 1 endpoint, request fields, labels and response schema. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. The authenticated website integration has not been activated. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the combined website release. Keep the public static Router independent and available offline.
+Package 1.3.0 adds optional lesson matching for “I’m stuck”. It preserves the version 1 endpoint, request fields and existing label mode. The original package was 1.0.0. This file keeps its established path for existing website references. Adam approved production use for qualifying paid learners on December 30. No new billing or separate login is needed. The website owns authenticated transport, current course grants, resource authorization, abuse controls, provider key and usage enforcement. The Router owns question definitions, strict parsing, local policy and educational hints. Workspace Codex coordinates a pinned module version and the combined website release. Keep the public static Router independent and available offline.
 
 The old optional demo in `src/ui/state/quickRoute.ts` uses `credentials: "omit"` and `/api/classify`. Its optional Pages function enforces a different quota and has no course check. Do not mount that function on OldSkoolAI or enable either legacy flag. The website receives a reviewed version of the pure question and parser code, not a second endpoint. Use the separate v1 client for the authenticated experience.
 
@@ -14,12 +14,57 @@ The old optional demo in `src/ui/state/quickRoute.ts` uses `credentials: "omit"`
 
 Run `npm ci` from a clean checkout of the approved Router revision, then `node scripts/build-guide-kit.mjs --release`. This checks the package against a TypeScript consumer and creates a private ESM tarball and `SHA256SUMS` in `build/guide/v1-*-package/`. Verify with `sha256sum -c SHA256SUMS` there and compare with the separately supplied digest. The enclosed `receipt.json` must show the expected commit, version, lockfile digest, file hashes, `dirty: false` and `previewOnly: false`. Pin the verified archive with a file dependency and commit the website lockfile after review. React 19 is a peer. Zod is pinned to 4.6.7. The default command without `--release` creates only a local preview.
 
-- Server import `@oldskoolai/guide/policy` exports `pilotKinds`, `guideRequest`, `guideResponse`, `guideModelInput` and `interpretGuide`. On the website, validate with `guideRequest.safeParse(body)`, verify authorized scope, and reserve usage. Only then use `guideModelInput(parsed.data)` as the body for the [TypeSafe API](https://docs.typesafe.ai/api). The website owns provider transport. Pass the original validated kind and raw provider response to `interpretGuide(kind, raw)`. Reconcile its `tokens` privately and return only `result`. Never log thrown schema details. Recheck grant validity if access can change during a check.
-- Client import `@oldskoolai/guide/client` exports `YourAiGuide` and `GuideProps`. Import `@oldskoolai/guide/guide.css` once. Mount from a client wrapper. Pass `access="standard"`, `"available"` or `"assessment"` from the website, a verified context and a known internal `returnPath`. Use `localOnly` when external processing is barred. Supply `resourceFor` to resolve only a server-approved resource from an allowed label and `onChoose` for an explicit handoff. Do not pass text through a URL, navigation log or analytics. Keep the website switch off until the host checks and privacy review pass.
+- Server import `@oldskoolai/guide/policy` exports `pilotKinds`, `guideRequest`, `guideResponse`, `guideModelInput` and `interpretGuide`. On the website, validate with `guideRequest.safeParse(body)`, verify authorized scope, construct the input and reserve usage against its size before sending it to the [TypeSafe API](https://docs.typesafe.ai/api). The website owns provider transport. Pass the original validated kind and raw provider response to `interpretGuide(kind, raw)`. Reconcile its `tokens` privately and return only `result`. Never log thrown schema details. Recheck grant validity if access can change during a check.
+- Client import `@oldskoolai/guide/client` exports `YourAiGuide` and `GuideProps`. Import `@oldskoolai/guide/guide.css` once. Mount from a client wrapper. Pass `access="standard"`, `"available"` or `"assessment"` from the website, a verified context and a known internal `returnPath`. Use `localOnly` when external processing is barred. Supply `resourceFor` to resolve only a server-approved resource from an allowed label and `onChoose` for an explicit handoff. Do not pass text through a URL, navigation log or analytics. The website team controls the existing switch and eligibility.
 - In the standalone repository `src/guide/RouterGuide.tsx` adapts the choice to the existing local Router controller without populating it with saved work. The exercise shell under `src/tests/guide` is test-only. Its access toggles are fictional. The live free bundle imports neither component.
 - For mock-only evaluation, `node scripts/check-guide-preview.mjs` starts and stops a loopback test server and intercepts all Guide requests. Set `GUIDE_WEBKIT` to an available Playwright WebKit executable to add that engine. Never attach a production credential to the fixture.
 
-### Scope in 1.2.0
+### Prepared answers in 1.3.0
+
+Only `stuck` can use prepared questions. Without a list the four existing labels and their thresholds still apply. Keep the v1 browser body unchanged. Both policy functions accept the same optional `{ questions?: readonly PreparedQuestion[] }`. A `PreparedQuestion` has exactly `id` and `question`. Reject extra fields, duplicate ids, `none`, ids outside `/^[a-z0-9][a-z0-9-]{0,39}$/`, blank lines and lines over 240 UTF-16 code units. Supply 1–60 entries when using a list. Omit the option for the original label mode.
+
+After validating consent, kind, current access and lesson membership, look up this lesson’s approved entries on the server. Include only shared questions relevant to the current page. Keep one immutable list for both calls. Construct the input **before** calculating the token reservation. An invalid list should fail locally before any reservation or network call. Never log parser errors, raw text, returned ids or answer content.
+
+```ts
+import { guideModelInput, interpretGuide, type PreparedQuestion } from "@oldskoolai/guide/policy";
+
+const questions: PreparedQuestion[] = rows.map(({ id, q, also }) => ({
+  id, question: q + " (Also: " + also + ")",
+}));
+const options = { questions };
+const input = guideModelInput(parsed.data, options);
+// Reserve against the whole input and make the existing single server call.
+const { result, tokens } = interpretGuide("stuck", raw, options);
+```
+
+For this mode the provider receives the reviewed learner text in `state.question` and one [Choice](https://docs.typesafe.ai/primitives/choice) named `pick`. Its criteria contain only ids, question lines and the reserved `none` option. Lesson wording may reveal the topic. Update the website privacy notice and ensure learners see the new consent before using this mode. Never send the answer text or accept questions from the browser. Resolve answers from approved local content for this same lesson, including when different lessons reuse an id.
+
+The website returns only `result` as JSON with `version: 1` and `kind: "stuck"`. Use `tokens` privately for reconciliation. An invalid distribution, unexpected id or missing choice is a provider failure. The model's separate confidence field does not set the thresholds.
+
+| Condition, in order | Result fields | Presentation |
+|---|---|---|
+| Top choice is an answer with probability at least 0.60 | `status: "ok", answer: "a7"` | Show its question and answer. |
+| Otherwise, `none` is below 0.75 and any answer reaches 0.10 | `status: "near", answers: ["a7", "page-length"]` | Up to three qualifying ids, best first. Ties follow list order. Keep even one suggestion folded. |
+| Otherwise | `status: "unclear"` | Show `noAnswer` when supplied, otherwise the existing general tip. |
+
+The website must handle `near` explicitly in usage reporting. Record a shortlist separately from a confident match. Reconcile the tokens in all three cases. A 1.2.0 client rejects the new id responses and falls back to a general tip.
+
+```tsx
+import { YourAiGuide, type GuideProps } from "@oldskoolai/guide/client";
+
+// Use only this authorized lesson's display rows. Keep aliases on the server.
+const byId = new Map(rows.map(({ id, q, a }) => [id, { title: q, text: a }] as const));
+const hintFor: GuideProps["hintFor"] = decision =>
+  decision.answer !== undefined ? byId.get(decision.answer) : hints[decision.label];
+
+<YourAiGuide access="available" context={{ track, lesson }} initialKind={initialKind}
+  hintFor={hintFor}
+  noAnswer="None of our answers fits that. Open ‘Stuck?’ beside the documents to see them all, or try other words." />
+```
+
+The client calls `hintFor({ kind: "stuck", answer: id })` once per returned id. Return a title and text, plain text, or undefined. The client omits missing matches and uses the no-match fallback if none resolve. Opening a suggested title is local. Consent wording changes for `stuck` only. Retain the current privacy screen, local prompt practice, assessment protection and free Router.
+
+### Scope inherited from 1.2.0
 
 The v1 protocol still describes four possible kinds. This release keeps **Check my prompt** local by default for everyone. Only `choose`, `safety` and `stuck` appear in the frozen `pilotKinds` export. A supported kind does not grant a learner permission or authorize rollout. When disabled, keep the website switch off. In a narrower trial require a permitted course, lesson and kind. A context-free request must never bypass a trial limited to specific lessons.
 
@@ -37,7 +82,7 @@ The local prompt exercise looks only for explicit lesson headings at the start o
 
 Both new props are optional. The host selects a starting kind through `initialKind`. A missing or invalid value opens `choose`. Prefer `prompt` for drafting, `safety` for a sharing decision and `stuck` when the learner opens a hint. The learner can still switch. A changed host default, lesson, access, return path or local-only setting resets the form and cancels pending work. Editing the text or switching the menu clears consent and the previous answer. Never prefill text.
 
-The host can pass `hintFor` in the client wrapper. It receives only a validated `stuck` decision. Resolve the label against approved material for this lesson. The string replaces the general sentence. Empty or missing text uses the built-in tip. The existing `resourceFor` link works independently. Omit it if it would repeat the same hint. A refusal, uncertain answer or general tip never selects a lesson hint.
+In label mode the host can pass `hintFor` in the client wrapper. It receives only a validated `stuck` decision. Resolve the label against approved material for this lesson. The string replaces the general sentence. Empty or missing text uses the built-in tip. The existing `resourceFor` link works independently. Omit it if it would repeat the same hint. A refusal, uncertain answer or general tip never selects a lesson hint.
 
 ```tsx
 <YourAiGuide
@@ -86,11 +131,11 @@ Use `getCurrentUser()` and existing course checks including `hasTrackAccess` for
 | description | Required single short, learner-selected public summary. After trimming, 1–1,200 UTF-16 code units for `prompt` and 1–600 for all others. The 4,096-byte HTTP limit still applies. Never prefill course answers or attach documents. For prompt checks use a fictional or redacted practice example. |
 | context | Optional strict object containing both `track` and `lesson`, each a lower-case ASCII slug up to 80 characters. Website only. Omit for standalone checks. |
 
-The site validates `guideRequest` and applies the same exclusions as the browser before any call. Never trust consent or sensitivity flags alone. Only the public description is in provider state. Do not send course IDs, progress, lesson text, answers, documents, learner identity, inventory, stored records or URLs. The website keeps the authorized lesson/resource map local to its own UI. A response can select only a predetermined learning action. Lesson lookup, progression and gating are deterministic. Never let learner input or model output select a link or override a restriction.
+The site validates `guideRequest` and applies the same exclusions as the browser before any call. Never trust consent or sensitivity flags alone. Only the public description is in provider state. Prepared matching adds approved question lines to the criteria. Do not send course IDs, progress, other lesson text, answers, documents, learner identity, inventory, stored records or URLs. The website keeps the authorized lesson/resource map local to its own UI. A response can select only a predetermined learning action. Lesson lookup, progression and gating are deterministic. Never let learner input or model output select a link or override a restriction.
 
 ### Privacy rule approved by Adam on December 30
 
-Only send a public example after the learner reviews it and opts in for this click. Everyday terms such as employee, hire, salary, bank, phone, address or medical can describe a harmless task. Keep suspected contact information, identifiers, private records, pay or health details, credentials and consequential decisions local. Block requests to perform assessed work on the device and at the server boundary. The screen normalizes text for checks, never for disclosure. It can miss details and can reject safe examples. On December 31 Adam agreed that the website omits the form at assessed steps, including “Check what comes back”. The endpoint receives no trusted step state. A course and lesson alone cannot identify the active step. Never trust a client claim about it. Both the browser and server reject detected requests for assessment answers. Even when screening misses a request, the response is limited to a fixed label and, for tool choice, two booleans. It cannot supply a written solution. Review authored hints for answer leakage. The host may also deny lessons without approved hints. This is a separate course rule, not proof of the current step.
+Only send a public example after the learner reviews it and opts in for this click. Everyday terms such as employee, hire, salary, bank, phone, address or medical can describe a harmless task. Keep suspected contact information, identifiers, private records, pay or health details, credentials and consequential decisions local. Block requests to perform assessed work on the device and at the server boundary. The screen normalizes text for checks, never for disclosure. It can miss details and can reject safe examples. On December 31 Adam agreed that the website omits the form at assessed steps, including “Check what comes back”. The endpoint receives no trusted step state. A course and lesson alone cannot identify the active step. Never trust a client claim about it. Both the browser and server reject detected requests for assessment answers. Responses contain approved labels or lesson answer ids and, for tool choice, two booleans. It cannot supply a written solution. Review authored hints for answer leakage. The host may also deny lessons without approved hints. This is a separate course rule, not proof of the current step.
 
 Keep the text and response out of persistent browser storage, request capture, error output and analytics. The host discloses about 40 days of usage records covering account ID, time, kind, course, outcome (whether answered), cost and a hashed one-time key for duplicate prevention. Daily totals without account IDs last 13 months. Neither record includes the text, the returned label or the rendered hint. TypeSafe may retain submitted text and may process it outside Canada. Confirm actual retention and deletion on the website before rollout. The Guide does not automatically save a plan. Separate explicit local saves in the free Router remain available.
 
@@ -122,7 +167,7 @@ HTTP 200
 
 ## Response and model boundary
 
-All JSON responses use `Cache-Control: private, no-store`. Successful decisions have exactly `version: 1`, matching `kind`, `status: "ok"`, and one allowed `label`. Only choose includes the two required evidence booleans. No generated prose, URLs, confidence claims or hidden instructions.
+All JSON responses use `Cache-Control: private, no-store`. In label mode successful decisions have exactly `version: 1`, matching `kind`, `status: "ok"`, and one allowed `label`. Only choose includes the two required evidence booleans. No generated prose, URLs, confidence claims or hidden instructions.
 
 | Kind | Allowed labels and interpretation |
 |---|---|
@@ -131,7 +176,7 @@ All JSON responses use `Cache-Control: private, no-store`. Successful decisions 
 | safety | privacy, authorization, stakes, verification. Give a caution, never clearance. Sensitive content and high-risk use stay local before classification. |
 | stuck | terminology, example, first_step, verification. Offer a hint or an approved resource for that learner. |
 
-For uncertain or unsupported input return HTTP 200 `{"version":1,"kind":"prompt","status":"unclear"}`. The pinned `jev-1.16.0` request uses one Choice and, for choose only, two evidence questions. There is no `fits` question or veto. Only accept a valid top choice with probability ≥0.72 and confidence ≥0.55. Ties, low scores or explicit unclear abstain. Evidence flags require ≥0.8. These are starting heuristics, not measured reliability guarantees. They do not authorize data transfer, grant access, grade answers or clear risk. Provider output is untrusted. Reject malformed responses and mismatched kinds. Use local help instead of retries.
+For uncertain or unsupported input return HTTP 200 `{"version":1,"kind":"prompt","status":"unclear"}`. The pinned `jev-1.16.0` request uses one Choice and, for choose only, two evidence questions. There is no `fits` question or veto. In label mode only accept a valid top choice with probability ≥0.72 and confidence ≥0.55. Ties, low scores or explicit unclear abstain. Evidence flags require ≥0.8. These are starting heuristics, not measured reliability guarantees. They do not authorize data transfer, grant access, grade answers or clear risk. Provider output is untrusted. Reject malformed responses and mismatched kinds. Use local help instead of retries.
 
 ## Failures and limits
 
@@ -158,5 +203,7 @@ Server times out by 3.5 seconds for the provider. Browser stops at 4.5 seconds. 
 6. Keep the fictional evaluation sets, pass marks and separate count of local blocks. Compare with the free classifier at the same revision. Report ties. Do not assert an improvement from label agreement alone.
 7. Check that the initial kind and approved hint belong to the active lesson. Exercise a blank hint, an unavailable check, a late reply after a lesson change and an inaccessible resource. Verify per-click disclosure, consent reset, prompt editing and no stored text. Maintain an independently working free Router.
 8. Confirm that a paid user with an otherwise valid prompt request gets 403, no provider call and no reservation. Try a disabled course and missing context during a course-limited pilot. Simulate revocation during a request and a scope change after consent. Verify the default prompt flow makes zero requests, handles placeholders and preserves the rest of a multiline draft.
+
+9. With prepared matching, test all three results, an old client, lesson changes, duplicate ids, invalid options, unknown ids and denied contexts. Verify there is no answer text in provider input, that the reservation includes all question lines and that opening a suggestion spends nothing.
 
 See [the Guide evaluation and rollout notes](2026-12-30%20-%20Guide%20Evaluation.md). Relevant references include [Supabase getUser](https://supabase.com/docs/reference/javascript/auth-getuser), [OWASP authorization checks](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), and TypeSafe's [Choice](https://docs.typesafe.ai/primitives/choice), [Noul](https://docs.typesafe.ai/primitives/noul) and [confidence](https://docs.typesafe.ai/confidence) guidance.

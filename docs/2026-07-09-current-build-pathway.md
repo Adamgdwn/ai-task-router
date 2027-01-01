@@ -1,14 +1,14 @@
 # 2026-07-09T03:04:01+00:00 - Current Build Pathway
 
 Document ID: PATH-ENG-002
-Version: 1.29.0
+Version: 1.30.0
 Status: active
 Owner: Technical Lead
 Approver: Project Owner
 Effective Date: 2026-07-09
 Last Reviewed: 2026-12-31
 Next Review: During the next substantial build session
-Last Updated: 2026-12-31T14:00:47-06:00
+Last Updated: 2026-12-31T23:38:10-06:00
 Status Updated: 2026-12-31T14:00:47-06:00
 
 ## Purpose
@@ -38,7 +38,7 @@ Use this file for current chunks, validation notes, and handoff. Superseded path
 | Owner routing feedback | task complete | Cost chart points now expose hover/focus values; routing detail shows explicit decisions, reasons, checks, and upgrade triggers; complex build requests split build-stage detail into concrete build items instead of collapsing into prompting only. Average-person routing probes now keep ordinary phrases like "build an itinerary" out of software-build routing unless the task asks for an app, tool, code, automation, workflow, or build slice. Best Options now shows stage paths without a hidden disclosure, lets the user choose which route to accept, and counts Accepted or Edited saved routes in local impact. Legacy Deferred or Rejected saves are explicitly excluded and link directly to Past Choices for review. |
 | Compact active pathway extraction | task complete | The active pathway is now this compact file; the long `2026-07-03` pathway is archive-only. |
 | Retired pathway de-reference | task complete | No active docs, required-doc lists, or governance checks reference the retired pathway filename. |
-| Active chunk | 17, pinned Guide | Router work complete. Host integration and production validation remain open. |
+| Active chunk | 20, Guide 1.3.0 | Local module only. The website session owns installation, integrated checks and release. |
 
 ## Product Boundary
 
@@ -476,10 +476,19 @@ Owner: Router maintainer
 
 Guide 1.2.0 and free Router source are pinned to `6b900c6`. A second authorized comparison covered nine work areas. Based on the [results](2026-12-31%20-%20Router%20Research%20and%20Validation.md), default prompt checks stay local. Learners can focus and revise any of the eight parts. Short vague topics in the free Router get one chance to clarify. A separate local preview explores three daily routines. It shares the editor and works offline. See the [handoff](2026-12-31%20-%20Router%20Coordination.md) for the combined website release, server requirements and previous pin. Publication, provider activation and website changes are outside this chunk.
 
+### Chunk 20 - Prepared lesson answers for I’m stuck
+
+Status: task complete
+Status Updated: 2026-12-31T23:38:10-06:00
+Owner: Router maintainer
+
+Package the optional server list, id-only replies, lesson hints, folded alternatives and consent in [Guide 1.3.0](2026-12-30%20-%20Your%20AI%20Guide%20Contract.md#prepared-answers-in-130). Keep all other modes, privacy screening and the 1.2.0 free Router unchanged. Deliver a clean local pin and archive with a receipt. No push, website changes, paid requests or publication. The website team handles the privacy notice, server lookup, cost reservation, installation, access tests and release.
+
 ## Validation Log
 
 | Timestamp | Command | Result | Notes |
 |---|---|---|---|
+| 2026-12-31T23:38:10-06:00 | Local Guide 1.3.0 | pass | 457 unit tests, 9 script checks, TypeScript consumer and three browser engines with simulated replies. All 63 lesson lists at website 5d65892 accepted. No live accuracy claim. |
 | 2026-12-31T14:00:47-06:00 | Release and local integration checks | pass | 442 unit, 9 script, 15 browser, 324 mobile cases. Three Guide engines, three workday viewport widths, 247 host tests with the new policy substituted. Identical outputs from two builds. |
 | 2026-12-31T14:00:47-06:00 | Authorized comparison | mixed | 88 fictional requests, 60,202 input tokens. Jev chose 27/27 clear categories. Prompt precision 24/28 fell below 90%. Seen-task free replay 27/27. No activation. |
 | 2026-12-31T13:35:05-06:00 | Clean build, scan, unit, script, browser and packaging checks | pass | 435 unit, 9 script, 14 workflows, 294 routing cases and three Guide engines. Two identical releases. Host endpoint and lesson tests with the extracted policy passed. |

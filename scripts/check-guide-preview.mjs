@@ -27,6 +27,7 @@ try {
       page.setDefaultTimeout(8000);
       const posts = [], unexpected = [], errors = [];
       let status = 200;
+      let prepared;
       let release;
       const samples = { choose: "planning", prompt: "audience", safety: "authorization", stuck: "example" };
       page.on("pageerror", e => errors.push(e.message.slice(0,100)));
@@ -40,6 +41,7 @@ try {
         const body = request.postDataJSON();
         posts.push(body);
         if (status === 202) await new Promise(resolve => { release = resolve; });
+        if (prepared && body.kind === "stuck") return route.fulfill({ json: { version: 1, kind: "stuck", ...prepared } });
         if (samples[body.kind] === "unclear") return route.fulfill({ json: { version: 1, kind: body.kind, status: "unclear" } });
         if (status !== 200) return route.fulfill({ status, headers: { "Retry-After": "120" }, json: { version: 1, error: "limit" } });
         return route.fulfill({ json: {
@@ -207,6 +209,55 @@ try {
         assert.equal(await hint.locator("a").count(), label === "unclear" ? 0 : 1);
       }
       samples.stuck = "example";
+      await click("Prepared fixture");
+      assert.equal(await menu.inputValue(), "stuck");
+      await field.fill("Where do I begin with this example?");
+      await page.getByRole("checkbox", { name: /with our list of questions for this lesson/ }).waitFor();
+      const pick = async reply => {
+        prepared = reply;
+        await consent.check();
+        await click("Check it");
+        await hint.waitFor();
+        assert.equal(await consent.isChecked(), false);
+        await noOverflow();
+      };
+      await pick({ status: "ok", answer: "a7" });
+      assert.equal(await hint.locator("strong").innerText(), "Where do I start?");
+      assert.equal(await hint.locator("p").innerText(), "Read the first note.");
+      assert.equal(await hint.locator("a").count(), 0);
+      assert.deepEqual(posts.at(-1), { version: 1, kind: "stuck", consent: true, sensitivity: "public",
+        description: "Where do I begin with this example?", context: { track: "work-marketing", lesson: "first-prompts" } });
+      await pick({ status: "near", answers: ["page-length", "a7"] });
+      assert.equal(await hint.locator("strong").innerText(), "Is it one of these?");
+      assert.deepEqual(await hint.locator("summary").allTextContents(), ["How long can it be?", "Where do I start?"]);
+      assert.equal(await hint.locator("details[open]").count(), 0);
+      assert(!/word limit|first note/.test(await hint.innerText()));
+      const prior = posts.length;
+      await hint.locator("summary").first().press("Enter");
+      await hint.getByText("Look for the word limit.").waitFor();
+      assert(!/first note/.test(await hint.innerText()));
+      assert.equal(posts.length, prior);
+      assert.equal(await page.locator("#lookups").innerText(), "a7,page-length,a7");
+      await pick({ status: "near", answers: ["a7"] });
+      assert.equal(await hint.locator("summary").count(), 1);
+      assert.equal(await hint.locator("details[open]").count(), 0);
+      await pick({ status: "ok", answer: "plain" });
+      assert.equal(await hint.locator("strong").innerText(), "This lesson’s hint");
+      await pick({ status: "ok", answer: "missing" });
+      await hint.getByText(/None of our answers/).waitFor();
+      await pick({ status: "unclear" });
+      assert.equal(await hint.innerText(), "None of our answers fits that. Try other words.");
+      assert.equal(await page.locator("#lookups").innerText(), "a7,page-length,a7,a7,plain,missing");
+      await pick({ status: "ok", answer: "a7", text: "unapproved prose" });
+      assert(!/unapproved|None of our answers/.test(await hint.innerText()));
+      await hint.getByText(/couldn’t finish/).waitFor();
+      for (const key of ["choose", "safety"]) {
+        await menu.selectOption(key);
+        await page.getByRole("checkbox", { name: /Send only the text above/ }).waitFor();
+      }
+      assert(!/word limit|Read the first note|page-length|Where do I start\?/.test(JSON.stringify(posts)));
+      prepared = undefined;
+      await click("Prepared fixture");
       await click("Lesson fixture");
       assert.equal(await menu.inputValue(), "choose");
       assert.equal(await page.getByRole("link", { name: "Back to your lesson" }).getAttribute("href"), "/learn/work/marketing/first-prompts");

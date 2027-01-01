@@ -1,7 +1,8 @@
-import { guideRequest, guideResponse, type GuideDecision } from "./contract";
+import { guideRequest, guideResponse, type GuideDecision, type PreparedDecision } from "./contract";
 
 export type GuideOutcome =
   | { source: "guide"; decision: GuideDecision }
+  | { source: "prepared"; decision: PreparedDecision }
   | { source: "local"; reason: "offline" | "blocked" | "unclear" | "access" | "limit" | "unavailable"; retrySeconds?: number };
 
 // Deliberately separate from the unauthenticated Jev demonstration. Never fall back to that endpoint.
@@ -32,6 +33,7 @@ export async function requestGuide(input: unknown, signal: AbortSignal, send = f
     const result = guideResponse.safeParse(await response.json());
     if (!result.success || result.data.kind !== decoded.data.kind || controller.signal.aborted) return unavailable;
     if (result.data.status === "unclear") return { source: "local", reason: "unclear" };
+    if (!("label" in result.data)) return { source: "prepared", decision: result.data };
     return { source: "guide", decision: result.data };
   } catch {
     return unavailable;

@@ -1,8 +1,8 @@
 # 2026-07-03T11:51:11-06:00 - Carry-Forward Flags
 
-Last Updated: 2026-12-31T14:00:47-06:00
+Last Updated: 2026-12-31T23:38:10-06:00
 Status: open
-Status Updated: 2026-12-31T14:00:47-06:00
+Status Updated: 2026-12-31T23:38:10-06:00
 
 Use this file to record anything that must survive a context reset:
 blockers, unresolved decisions, open risks, next-chunk prerequisites.
@@ -12,8 +12,10 @@ the coding agent will surface them before suggesting /compact.
 
 | Flag | Added | Owner | Status | Notes |
 |---|---|---|---|---|
+| Guide 1.3.0 | 2026-12-31T23:38:10-06:00 | Website session | Local handoff only | [Prepared answers](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md#prepared-answers-in-130). Verify the privacy disclosure, server question lists, token reservation, lesson access and three reply shapes before release. |
+| Privacy screen false positives | 2026-12-31T23:38:10-06:00 | Router maintainer | Deferred | “mine ends at 39510.50 not 38821.50 what did i miss” refers to fictional lesson totals. Both 1.2.0 and 1.3.0 block it. Review with other harmless phrases separately, preserving protection for phone and account numbers. |
 | Source sync after publication | 2026-12-30T19:31:07-06:00 | Router maintainer | Approved | Free release source in `231cdb0`. Guide and release tooling follow separately in the existing repository. No migration decision yet. |
-| Guide 1.2.0 and free Router | 2026-12-31T14:00:47-06:00 | Website and Router maintainers | Combined release pending | [Pin and checks](docs/2026-12-31%20-%20Router%20Coordination.md). Website e7287a8 has the previous 1.1.1 pair. Keep prompt practice local, require server enforcement and fresh independent evaluation. No additional provider runs authorized. The workday preview stays local. |
+| Guide 1.2.0 and free Router | 2026-12-31T14:00:47-06:00 | Website and Router maintainers | Prior baseline in website 5d65892 | [Pin and checks](docs/2026-12-31%20-%20Router%20Coordination.md). Website e7287a8 has the previous 1.1.1 pair. Keep prompt practice local, require server enforcement and fresh independent evaluation. No additional provider runs authorized. The workday preview stays local. |
 | Public hub privacy wording | 2026-12-30T07:26:13-06:00 | Project Owner | Only if Jev is enabled | The hub correctly describes a browser tool. Before offering an optional external check on the hosted app, explain the per-task disclosure to TypeSafe on the hub and review the privacy notice. |
 | July chart changes | 2026-12-30T17:35:18-06:00 | Technical Lead | Published | Included in the December website bundle. |
 | July planning grammar | 2026-12-30T17:35:18-06:00 | Technical Lead | Published | Included in the December website bundle. |

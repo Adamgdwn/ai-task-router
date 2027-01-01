@@ -1,6 +1,6 @@
 # 2026-07-09T03:04:01+00:00 - Start Here
 
-Last Updated: 2026-12-31T14:00:47-06:00
+Last Updated: 2026-12-31T23:38:10-06:00
 Status: draft
 Status Updated: 2026-12-31T14:00:47-06:00
 Owner: Project Owner
@@ -25,7 +25,7 @@ Current priorities:
 
 ## Current Build Pathway
 
-**Resume with [Chunk 19](docs/2026-07-09-current-build-pathway.md#chunk-19---workday-comparison-and-prompt-practice).** See the [1.2.0 handoff](docs/2026-12-31%20-%20Router%20Coordination.md) and [two fictional trials](docs/2026-12-31%20-%20Router%20Research%20and%20Validation.md). Hold both new builds for coordinated website integration. Keep prompt practice on device and paid activation separate. The offline workday preview is local only.
+**Guide 1.3.0 local handoff.** See [Chunk 20](docs/2026-07-09-current-build-pathway.md#chunk-20---prepared-lesson-answers-for-im-stuck) and the [prepared answer contract](docs/2026-12-30%20-%20Your%20AI%20Guide%20Contract.md#prepared-answers-in-130). Keep this branch and module local. The website session handles installation, testing, privacy wording and release. Keep the [previous free Router pin](docs/2026-12-31%20-%20Router%20Coordination.md) and local prompt practice unchanged.
 
 Do not load superseded pathway archives during normal startup. Use the active pathway above for current chunks, validation expectations, and handoff.
 

@@ -7,6 +7,11 @@ import { requestGuide, type GuideOutcome } from "./client";
 import { coachingHint, examples, localHints, names, promptFocus, questions } from "./coaching";
 import "./guide.css";
 
+type LabelHint = Extract<GuideDecision, { kind: "stuck" }>;
+type HintRequest = (LabelHint & { answer?: never }) | { kind: "stuck"; answer: string; label?: never };
+type LessonHint = { title: string; text: string };
+type Hint = string | LessonHint | undefined;
+
 export type GuideProps = {
   // Supplied by the host for presentation. These values grant no server permissions.
   access: "standard" | "available" | "assessment";
@@ -20,9 +25,47 @@ export type GuideProps = {
   localOnly?: boolean;
   onChoose?: (text: string, result?: Extract<GuideDecision, { kind: "choose" }>) => void;
   // Approved lesson text only. Never supply a learner response or generated prose.
-  hintFor?: (decision: Extract<GuideDecision, { kind: "stuck" }>) => string | undefined;
-  resourceFor?: (decision: Extract<GuideDecision, { kind: "stuck" }>) => { title: string; path: string } | undefined;
+  hintFor?(decision: HintRequest): Hint;
+  noAnswer?: string;
+  resourceFor?: (decision: LabelHint) => { title: string; path: string } | undefined;
 };
+
+type DisplayOutcome = Exclude<GuideOutcome, { source: "prepared" }> |
+  { source: "lesson"; near: boolean; hints: LessonHint[] };
+
+function lessonHint(value: Hint, fallbackTitle: string): LessonHint | undefined {
+  const text = typeof value === "string" ? value : value?.text;
+  if (typeof text !== "string" || !text.trim()) return;
+  const title = value && typeof value === "object" && typeof value.title === "string" && value.title.trim();
+  return { title: title || fallbackTitle, text: text.trim() };
+}
+
+// Resolve each returned id once, after the request's scope and cancellation checks.
+// Never show an id or substitute a different answer if the lesson changed.
+function resolveHints(result: GuideOutcome, lookup: GuideProps["hintFor"]): DisplayOutcome {
+  if (result.source !== "prepared") return result;
+  const match = result.decision;
+  const ids = match.status === "near" ? match.answers : [match.answer];
+  const hints: LessonHint[] = [];
+  for (const answer of ids) {
+    const title = match.status === "near" ? "Suggestion " + (hints.length + 1) : "This lesson’s hint";
+    const hint = lessonHint(lookup?.({ kind: "stuck", answer }), title);
+    if (hint) hints.push(hint);
+  }
+  return hints.length ? { source: "lesson", near: match.status === "near", hints }
+    : { source: "local", reason: "unclear" };
+}
+
+function LessonAnswers({ result }: { result: Extract<DisplayOutcome, { source: "lesson" }> }) {
+  const first = result.hints[0];
+  return result.near ? <>
+    <strong>Is it one of these?</strong>
+    {result.hints.map(({ title, text }, index) => <details key={index}>
+      <summary>{title}</summary>
+      <p>{text}</p>
+    </details>)}
+  </> : <><strong>{first.title}</strong><p>{first.text}</p></>;
+}
 
 const fallback = {
   blocked: "Nothing was sent. Here’s a general tip.",
@@ -33,6 +76,13 @@ const fallback = {
   offline: "You’re offline. Here’s a general tip.",
 };
 
+// Existing 1.2 wrappers index their lesson hints by label without an undefined check.
+type LegacyProps = Omit<GuideProps, "hintFor" | "noAnswer"> & {
+  hintFor?: (decision: LabelHint & { answer?: never }) => Hint;
+  noAnswer?: never;
+};
+export function YourAiGuide(props: LegacyProps): React.JSX.Element;
+export function YourAiGuide(props: GuideProps): React.JSX.Element;
 export function YourAiGuide(props: GuideProps) {
   const back = lessonPath(props.returnPath);
   const next = props.access !== "assessment" && lessonPath(props.nextLesson?.path);
@@ -46,14 +96,14 @@ export function YourAiGuide(props: GuideProps) {
   </section>;
 }
 
-function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFor, localOnly, remoteKinds = pilotKinds }: GuideProps) {
+function GuideForm({ access, context, initialKind, onChoose, hintFor, noAnswer, resourceFor, localOnly, remoteKinds = pilotKinds }: GuideProps) {
   const [kind, setKind] = useState<GuideKind>(initialKind && guideKinds.includes(initialKind) ? initialKind : "choose");
   const fieldId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState<GuideOutcome>();
+  const [outcome, setOutcome] = useState<DisplayOutcome>();
   const [editNote, setEditNote] = useState("");
   const active = useRef<AbortController | null>(null);
   const resultPanel = useRef<HTMLDivElement>(null);
@@ -66,8 +116,8 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
   const blank = kind === "prompt" && !block ? firstBlank(text) : undefined;
   const canSend = access === "available" && !localOnly && !block && !blank && remoteKinds.includes(kind);
   const decision = outcome?.source === "guide" ? outcome.decision : undefined;
-  const lessonHint = decision?.kind === "stuck" ? hintFor?.(decision) : undefined;
-  const hint = typeof lessonHint === "string" ? lessonHint.trim() : "";
+  const hint = decision?.kind === "stuck" ? lessonHint(hintFor?.(decision), "This lesson’s hint") : undefined;
+  const unmatched = kind === "stuck" && outcome?.source === "local" && outcome.reason === "unclear" && noAnswer?.trim();
   const resource = decision?.kind === "stuck" ? resourceFor?.(decision) : undefined;
   const resourcePath = lessonPath(resource?.path);
   const promptDecision = decision?.kind === "prompt" ? decision : undefined;
@@ -116,7 +166,7 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
     if (!current.signal.aborted) {
       active.current = null;
       setBusy(false);
-      setOutcome(result);
+      setOutcome(resolveHints(result, hintFor));
     }
   }
   return <form onSubmit={check}>
@@ -144,7 +194,9 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
     </div>}
     {canSend && <label className="guideConsent"><input type="checkbox" checked={consent} disabled={busy}
       onChange={event => { setOutcome(undefined); setConsent(event.target.checked); }} />
-      <span>I confirm this example is public. Send only the text above to TypeSafe, an outside AI service, for this one check.
+      <span>{kind === "stuck"
+        ? "I confirm this example is public. Send the text above, with our list of questions for this lesson, to TypeSafe, an outside AI service, for this one check."
+        : "I confirm this example is public. Send only the text above to TypeSafe, an outside AI service, for this one check."}
         {context && " OldSkoolAI also checks your course and lesson access."}</span>
     </label>}
     {block !== "assessment" && <button type="submit" disabled={busy}>
@@ -152,17 +204,19 @@ function GuideForm({ access, context, initialKind, onChoose, hintFor, resourceFo
         kind === "prompt" && !block ? "Check on this device" : "Show a general tip"}</button>}
     <div role="status" aria-live="polite" aria-atomic="true">
       {outcome && <div className="guideHint" ref={resultPanel}>
-        {outcome.source === "local" && <p>{fallback[outcome.reason]}
-          {outcome.retrySeconds && " Try again in about " + Math.ceil(outcome.retrySeconds / 60) + " min."}</p>}
-        {decision && <strong>{clarify ? "One detail to clarify" : decision.kind === "prompt" ? promptFocus[decision.label] :
-          hint ? "This lesson’s hint" : "Try this"}</strong>}
-        <p>{blank ? `The ${blank.part} line still needs your words. Fill it in if it matters to your task.` :
-          clarify ? "I can’t tell which detail would help. Consider the reader, the facts, the limits or the shape." :
-          hint || (decision ? coachingHint(decision) : localHints[kind])}</p>
-        {resource && resourcePath && <a href={resourcePath}>{resource.title}</a>}
-        {kind === "choose" && onChoose && !block && !localOnly &&
-          <button type="button" onClick={() => onChoose(text.trim(), decision?.kind === "choose" ? decision : undefined)}>
-            Match my tools locally</button>}
+        {outcome.source === "lesson" ? <LessonAnswers result={outcome} /> : unmatched ? <p>{unmatched}</p> : <>
+          {outcome.source === "local" && <p>{fallback[outcome.reason]}
+            {outcome.retrySeconds && " Try again in about " + Math.ceil(outcome.retrySeconds / 60) + " min."}</p>}
+          {decision && <strong>{clarify ? "One detail to clarify" : decision.kind === "prompt" ? promptFocus[decision.label] :
+            hint?.title || "Try this"}</strong>}
+          <p>{blank ? `The ${blank.part} line still needs your words. Fill it in if it matters to your task.` :
+            clarify ? "I can’t tell which detail would help. Consider the reader, the facts, the limits or the shape." :
+            hint?.text || (decision ? coachingHint(decision) : localHints[kind])}</p>
+          {resource && resourcePath && <a href={resourcePath}>{resource.title}</a>}
+          {kind === "choose" && onChoose && !block && !localOnly &&
+            <button type="button" onClick={() => onChoose(text.trim(), decision?.kind === "choose" ? decision : undefined)}>
+              Match my tools locally</button>}
+        </>}
       </div>}
     </div>
     {kind === "prompt" && outcome && (!block || block === "unclear") &&
